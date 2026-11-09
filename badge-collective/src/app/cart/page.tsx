@@ -98,7 +98,7 @@ export default function CartPage() {
                   <CheckoutButton />
                 </div>
                 <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-                  Free on orders over £100, otherwise a flat £3.99 for postage
+                  Free on orders over £65, otherwise a flat £3.99 for postage
                   &amp; packaging via Royal Mail. Taxes included where applicable.
                 </p>
               </div>

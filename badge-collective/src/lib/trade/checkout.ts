@@ -5,10 +5,10 @@ import { headers } from "next/headers";
 
 import { stripe } from "@/lib/stripe";
 import { getProduct } from "@/lib/products";
-import { shippingFor, formatGBP } from "@/lib/format";
+import { formatGBP } from "@/lib/format";
 import { isValidTradeToken } from "./access";
 import { tradeInfoFor } from "./pricing";
-import { TIERS, type TradeTier } from "./config";
+import { TIERS, tradeShippingFor, type TradeTier } from "./config";
 
 export type TradeCheckoutLine = { productId: string; quantity: number };
 export type TradeCheckoutResult = { error: string };
@@ -75,7 +75,7 @@ export async function createTradeCheckout(
   }
 
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.qty, 0);
-  const shippingAmount = shippingFor(subtotal);
+  const shippingAmount = tradeShippingFor(subtotal);
 
   // Return to the same site the customer checked out from (preview or live),
   // so the success/cancel pages aren't sent to a hardcoded domain.

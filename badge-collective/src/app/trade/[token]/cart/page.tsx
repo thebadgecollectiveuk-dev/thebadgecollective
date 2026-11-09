@@ -9,7 +9,7 @@ import { Container } from "@/components/site/container";
 import { Eyebrow, ChromeRule } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
-import { formatGBP, shippingFor } from "@/lib/format";
+import { formatGBP } from "@/lib/format";
 import {
   useTradeCart,
   selectTradeSubtotal,
@@ -17,7 +17,7 @@ import {
 } from "@/lib/trade/trade-cart";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { brandForName, brandLabel } from "@/lib/brands";
-import { TIERS, type TradeTier } from "@/lib/trade/config";
+import { TIERS, tradeShippingFor, type TradeTier } from "@/lib/trade/config";
 import { createTradeCheckout } from "@/lib/trade/checkout";
 
 type Props = { params: Promise<{ token: string }> };
@@ -50,7 +50,7 @@ export default function TradeCartPage({ params }: Props) {
     .filter((t) => t.have < t.min);
 
   const canCheckout = items.length > 0 && shortfalls.length === 0;
-  const shipping = shippingFor(subtotal);
+  const shipping = tradeShippingFor(subtotal);
 
   const handleCheckout = async () => {
     setError(null);

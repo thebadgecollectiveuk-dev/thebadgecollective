@@ -6,6 +6,8 @@
  * unless a product overrides them via Stripe metadata (`trade_tier` or `trade_price`).
  */
 
+import { SHIPPING_PENCE } from "@/lib/format";
+
 export type TradeTier = "standard" | "mid" | "porsche" | "top";
 
 /** Trade price (pence) and minimum number of sets for each tier. */
@@ -35,3 +37,13 @@ export const RETAIL_PRICE_TO_TIER: Record<number, TradeTier> = {
 /** WhatsApp contact for trade pre-orders / questions. */
 export const WHATSAPP_PREORDER_DISPLAY = "+44 7856 077278";
 export const WHATSAPP_PREORDER_DIGITS = "447856077278";
+
+/**
+ * Trade free-shipping threshold (pence) — kept separate from the retail one in
+ * format.ts so the retail threshold can change without affecting trade.
+ * Trade: free over £100, otherwise the same flat Royal Mail rate.
+ */
+export const TRADE_FREE_SHIPPING_THRESHOLD_PENCE = 10000;
+export function tradeShippingFor(subtotalPence: number): number {
+  return subtotalPence >= TRADE_FREE_SHIPPING_THRESHOLD_PENCE ? 0 : SHIPPING_PENCE;
+}
