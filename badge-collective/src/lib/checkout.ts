@@ -40,6 +40,7 @@ export async function createCheckoutSession(items: CartItem[]) {
     shipping_address_collection: { allowed_countries: ["GB"] },
     shipping_options: [
       {
+        // Standard delivery — kept first so Stripe pre-selects it as the default.
         shipping_rate_data: {
           type: "fixed_amount",
           fixed_amount: { amount: shippingAmount, currency: "gbp" },
@@ -50,6 +51,18 @@ export async function createCheckoutSession(items: CartItem[]) {
           delivery_estimate: {
             minimum: { unit: "business_day", value: 2 },
             maximum: { unit: "business_day", value: 3 },
+          },
+        },
+      },
+      {
+        // Optional upgrade — flat £15, guaranteed next working day.
+        shipping_rate_data: {
+          type: "fixed_amount",
+          fixed_amount: { amount: 1500, currency: "gbp" },
+          display_name: "Royal Mail Guaranteed Next Day",
+          delivery_estimate: {
+            minimum: { unit: "business_day", value: 1 },
+            maximum: { unit: "business_day", value: 1 },
           },
         },
       },

@@ -20,7 +20,7 @@ const PROMISES = [
   {
     icon: Truck,
     title: "Free UK Shipping over £65",
-    body: "Free over £65, otherwise a flat £3.99 for postage & packaging via Royal Mail, with a 2 to 3 working day delivery aim.",
+    body: "Free over £65, otherwise a flat £3.99 for postage & packaging via Royal Mail (2 to 3 working day aim). Guaranteed Next Day available for £15 - order by 12pm Mon-Fri.",
   },
   {
     icon: RotateCcw,

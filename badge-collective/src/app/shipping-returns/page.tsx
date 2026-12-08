@@ -21,6 +21,11 @@ export default function ShippingReturnsPage() {
         delivery aim of <strong>2 to 3 working days</strong> once posted.
       </p>
       <p>
+        Need it sooner? <strong>Royal Mail Guaranteed Next Day</strong> is
+        available at checkout for a flat <strong>£15</strong>. Order by 12pm
+        Mon&ndash;Fri for next working day delivery.
+      </p>
+      <p>
         You will receive an email confirmation when your order is placed, and a
         further note once it has been sent. We currently ship to UK addresses
         only.
