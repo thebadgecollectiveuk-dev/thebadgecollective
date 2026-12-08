@@ -11,14 +11,17 @@ export function AnnouncementBar() {
   return (
     <div className="border-b border-border bg-surface/60">
       <p className="mx-auto max-w-6xl px-4 py-2 text-center text-xs text-muted-foreground sm:text-sm">
-        Looking for a bulk order?{" "}
+        Christmas delivery: order by{" "}
+        <strong className="text-foreground">18 Dec</strong> for standard, or{" "}
+        <strong className="text-foreground">22 Dec by 12pm</strong> for Royal Mail
+        Guaranteed Next Day.{" "}
         <a
           href={WHATSAPP_LINK}
           target="_blank"
           rel="noopener noreferrer"
           className={linkClass}
         >
-          Message us privately for custom pricing &mdash; click here &rarr;
+          Bulk order? Message us &rarr;
         </a>
       </p>
     </div>

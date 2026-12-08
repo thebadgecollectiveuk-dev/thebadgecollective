@@ -26,6 +26,11 @@ export default function ShippingReturnsPage() {
         Mon&ndash;Fri for next working day delivery.
       </p>
       <p>
+        <strong>Christmas last order dates:</strong> order by{" "}
+        <strong>18 December</strong> for standard delivery (£3.99), or by{" "}
+        <strong>12pm on 22 December</strong> for Royal Mail Guaranteed Next Day.
+      </p>
+      <p>
         You will receive an email confirmation when your order is placed, and a
         further note once it has been sent. We currently ship to UK addresses
         only.
