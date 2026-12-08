@@ -55,6 +55,7 @@ export type Product = {
   tradeTier?: string | null; // metadata `trade_tier`
   tradePriceMeta?: number | null; // metadata `trade_price` (pence)
   tradeExclude?: boolean; // metadata `trade_exclude=true` (or `trade=false`) hides it from trade
+  hidden?: boolean; // metadata `hide_from_shop=true` — stays active in Stripe (e.g. for payment links) but is hidden from the website
 };
 
 const PRODUCTS: Product[] = [
@@ -182,6 +183,7 @@ function fromStripe(p: Stripe.Product): Product {
     tradeTier: p.metadata.trade_tier || null,
     tradePriceMeta: p.metadata.trade_price ? Number(p.metadata.trade_price) : null,
     tradeExclude: p.metadata.trade_exclude === "true" || p.metadata.trade === "false",
+    hidden: p.metadata.hide_from_shop === "true",
     pricingMode:
       p.metadata.pricing === "packs"
         ? "packs"
@@ -202,7 +204,9 @@ export async function getProducts(): Promise<Product[]> {
       limit: 100,
     });
     // Only sellable products (those with a usable price).
-    return res.data.map(fromStripe).filter((p) => p.priceId && p.unitAmount > 0);
+    return res.data
+      .map(fromStripe)
+      .filter((p) => p.priceId && p.unitAmount > 0 && !p.hidden);
   } catch (err) {
     // Never let a Stripe error crash the build or the page. Log it and show an
     // empty catalogue; it self-heals on the next revalidation once Stripe is
@@ -224,6 +228,8 @@ export async function getProduct(id: string): Promise<Product | null> {
     });
     if (!p.active) return null;
     const product = fromStripe(p);
+    // Hidden-from-shop items (e.g. postage products kept for payment links) 404 on the site.
+    if (product.hidden) return null;
 
     // For pack products, load every active price and build the tier list.
     if (product.pricingMode === "packs") {
