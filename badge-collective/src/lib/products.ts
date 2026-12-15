@@ -56,13 +56,6 @@ export type Product = {
   tradePriceMeta?: number | null; // metadata `trade_price` (pence)
   tradeExclude?: boolean; // metadata `trade_exclude=true` (or `trade=false`) hides it from trade
   hidden?: boolean; // metadata `hide_from_shop=true` — stays active in Stripe (e.g. for payment links) but is hidden from the website
-  // Variant grouping (Stripe metadata) — see src/lib/groups.ts. Products with no `group` are unaffected.
-  group?: string | null; // metadata `group` — shared listing name
-  groupSlug?: string | null; // metadata `group_slug` — listing URL slug
-  optSize?: string | null; // metadata `opt_size`
-  optColour?: string | null; // metadata `opt_colour`
-  optStyle?: string | null; // metadata `opt_style`
-  groupOrder?: number | null; // metadata `group_order` — sorts options
 };
 
 const PRODUCTS: Product[] = [
@@ -191,15 +184,6 @@ function fromStripe(p: Stripe.Product): Product {
     tradePriceMeta: p.metadata.trade_price ? Number(p.metadata.trade_price) : null,
     tradeExclude: p.metadata.trade_exclude === "true" || p.metadata.trade === "false",
     hidden: p.metadata.hide_from_shop === "true",
-    group: p.metadata.group || null,
-    groupSlug: p.metadata.group_slug || null,
-    optSize: p.metadata.opt_size || null,
-    optColour: p.metadata.opt_colour || null,
-    optStyle: p.metadata.opt_style || null,
-    groupOrder:
-      p.metadata.group_order && p.metadata.group_order.trim() !== ""
-        ? Number(p.metadata.group_order)
-        : null,
     pricingMode:
       p.metadata.pricing === "packs"
         ? "packs"
