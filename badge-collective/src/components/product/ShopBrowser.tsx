@@ -6,12 +6,20 @@ import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { BRANDS } from "@/lib/brands";
 import type { Product } from "@/lib/products";
-import { ProductGrid } from "@/components/product/ProductGrid";
+import { shopListings, listingBrand } from "@/lib/groups";
+import { ProductCard } from "@/components/product/ProductCard";
+import { GroupCard } from "@/components/product/GroupCard";
 
 export function ShopBrowser({ products }: { products: Product[] }) {
   const active = useSearchParams().get("brand") ?? "all";
+
+  // One card per listing: a grouped product shows a single card for all its
+  // variants; an ungrouped product shows exactly as it did before.
+  const listings = shopListings(products);
   const filtered =
-    active === "all" ? products : products.filter((p) => p.brand === active);
+    active === "all"
+      ? listings
+      : listings.filter((l) => listingBrand(l) === active);
 
   const chips = [{ slug: "all", label: "All" }, ...BRANDS];
 
@@ -41,7 +49,23 @@ export function ShopBrowser({ products }: { products: Product[] }) {
 
       <div className="mt-12">
         {filtered.length > 0 ? (
-          <ProductGrid products={filtered} priorityCount={3} />
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((l, i) =>
+              l.kind === "group" ? (
+                <GroupCard
+                  key={`g-${l.group.slug}`}
+                  group={l.group}
+                  priority={i < 3}
+                />
+              ) : (
+                <ProductCard
+                  key={`p-${l.product.id}`}
+                  product={l.product}
+                  priority={i < 3}
+                />
+              ),
+            )}
+          </div>
         ) : (
           <p className="py-16 text-center text-muted-foreground">
             No badges in this category yet.
