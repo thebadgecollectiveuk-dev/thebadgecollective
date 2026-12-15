@@ -1,17 +1,30 @@
-"use client";
-
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { BRANDS } from "@/lib/brands";
 import type { Product } from "@/lib/products";
-import { ProductGrid } from "@/components/product/ProductGrid";
+import { shopListings, listingInBrand } from "@/lib/groups";
+import { ProductCard } from "./ProductCard";
+import { GroupCard } from "./GroupCard";
 
-export function ShopBrowser({ products }: { products: Product[] }) {
-  const active = useSearchParams().get("brand") ?? "all";
+/**
+ * Shop grid + brand chips. Server-rendered so the grouped grid is correct from
+ * first paint (and visible to crawlers). One card per listing: a grouped
+ * product shows a single card for all its variants; an ungrouped product shows
+ * exactly as before. A group appears under a brand if ANY variant has it.
+ */
+export function ShopBrowser({
+  products,
+  activeBrand = "all",
+}: {
+  products: Product[];
+  activeBrand?: string;
+}) {
+  const listings = shopListings(products);
   const filtered =
-    active === "all" ? products : products.filter((p) => p.brand === active);
+    activeBrand === "all"
+      ? listings
+      : listings.filter((l) => listingInBrand(l, activeBrand));
 
   const chips = [{ slug: "all", label: "All" }, ...BRANDS];
 
@@ -19,7 +32,7 @@ export function ShopBrowser({ products }: { products: Product[] }) {
     <div>
       <div className="flex flex-wrap justify-center gap-2">
         {chips.map((c) => {
-          const isActive = c.slug === active;
+          const isActive = c.slug === activeBrand;
           const href = c.slug === "all" ? "/shop" : `/shop?brand=${c.slug}`;
           return (
             <Link
@@ -41,7 +54,23 @@ export function ShopBrowser({ products }: { products: Product[] }) {
 
       <div className="mt-12">
         {filtered.length > 0 ? (
-          <ProductGrid products={filtered} priorityCount={3} />
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((l, i) =>
+              l.kind === "group" ? (
+                <GroupCard
+                  key={`g-${l.group.slug}`}
+                  group={l.group}
+                  priority={i < 3}
+                />
+              ) : (
+                <ProductCard
+                  key={`p-${l.product.id}`}
+                  product={l.product}
+                  priority={i < 3}
+                />
+              ),
+            )}
+          </div>
         ) : (
           <p className="py-16 text-center text-muted-foreground">
             No badges in this category yet.
