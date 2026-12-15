@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { getProducts } from "@/lib/products";
 import { Container } from "@/components/site/container";
 import { Eyebrow, ChromeRule } from "@/components/site/section";
+import { ProductGrid } from "@/components/product/ProductGrid";
 import { ShopBrowser } from "@/components/product/ShopBrowser";
 
 export const metadata: Metadata = {
@@ -16,14 +18,8 @@ export const metadata: Metadata = {
 // Stripe Dashboard appear on the site automatically without a redeploy.
 export const revalidate = 60;
 
-export default async function ShopPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ brand?: string }>;
-}) {
+export default async function ShopPage() {
   const products = await getProducts();
-  const { brand } = await searchParams;
-  const activeBrand = brand ?? "all";
 
   return (
     <div className="py-16 sm:py-20">
@@ -41,7 +37,11 @@ export default async function ShopPage({
         </header>
 
         <div className="mt-12">
-          <ShopBrowser products={products} activeBrand={activeBrand} />
+          <Suspense
+            fallback={<ProductGrid products={products} priorityCount={3} />}
+          >
+            <ShopBrowser products={products} />
+          </Suspense>
         </div>
       </Container>
     </div>

@@ -1,31 +1,25 @@
+"use client";
+
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { BRANDS } from "@/lib/brands";
 import type { Product } from "@/lib/products";
 import { shopListings, listingBrand } from "@/lib/groups";
-import { ProductCard } from "./ProductCard";
-import { GroupCard } from "./GroupCard";
+import { ProductCard } from "@/components/product/ProductCard";
+import { GroupCard } from "@/components/product/GroupCard";
 
-/**
- * The shop grid + brand chips. Server-rendered so the grouped grid is correct
- * from first paint (and visible to crawlers); the brand chips are plain links,
- * so switching brand is an ordinary navigation (`?brand=...`).
- */
-export function ShopBrowser({
-  products,
-  activeBrand = "all",
-}: {
-  products: Product[];
-  activeBrand?: string;
-}) {
+export function ShopBrowser({ products }: { products: Product[] }) {
+  const active = useSearchParams().get("brand") ?? "all";
+
   // One card per listing: a grouped product shows a single card for all its
   // variants; an ungrouped product shows exactly as it did before.
   const listings = shopListings(products);
   const filtered =
-    activeBrand === "all"
+    active === "all"
       ? listings
-      : listings.filter((l) => listingBrand(l) === activeBrand);
+      : listings.filter((l) => listingBrand(l) === active);
 
   const chips = [{ slug: "all", label: "All" }, ...BRANDS];
 
@@ -33,7 +27,7 @@ export function ShopBrowser({
     <div>
       <div className="flex flex-wrap justify-center gap-2">
         {chips.map((c) => {
-          const isActive = c.slug === activeBrand;
+          const isActive = c.slug === active;
           const href = c.slug === "all" ? "/shop" : `/shop?brand=${c.slug}`;
           return (
             <Link
