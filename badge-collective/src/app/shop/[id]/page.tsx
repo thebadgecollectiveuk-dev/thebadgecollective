@@ -1,34 +1,84 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { getProduct, getProducts } from "@/lib/products";
+import { getProduct, getProducts, type Product } from "@/lib/products";
 import { formatGBP } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import {
+  buildGroups,
+  groupSlugOf,
+  variantQuery,
+  valueFromSlug,
+  type ProductGroup,
+} from "@/lib/groups";
 import { Container } from "@/components/site/container";
 import { ChromeRule } from "@/components/site/section";
 import { AddToBag } from "@/components/product/AddToBag";
 import { PackSelector } from "@/components/product/PackSelector";
 import { FitmentSelector } from "@/components/product/FitmentSelector";
 import { ProductGallery } from "@/components/product/ProductGallery";
+import { VariantSelector, type VariantData } from "@/components/product/VariantSelector";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL, crawlableImageUrl } from "@/lib/seo/site-url";
 
-type Params = { params: Promise<{ id: string }> };
+type Params = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 // Refresh product details from Stripe at most once a minute.
 export const revalidate = 60;
 
 export async function generateStaticParams() {
   const products = await getProducts();
-  return products.map((product) => ({ id: product.id }));
+  const { groups } = buildGroups(products);
+  // Ungrouped products keep their own page; each group gets one page per slug.
+  // (Grouped variant ids resolve at runtime and redirect, so aren't prerendered.)
+  const ids = products.filter((p) => !p.group).map((p) => p.id);
+  const slugs = groups.map((g) => g.slug);
+  return [...new Set([...ids, ...slugs])].map((id) => ({ id }));
+}
+
+function toVariantData(v: Product): VariantData {
+  return {
+    id: v.id,
+    priceId: v.priceId,
+    name: v.name,
+    image: v.image,
+    images: v.images && v.images.length > 0 ? v.images : [v.image],
+    unitAmount: v.unitAmount,
+    stock: v.stock,
+    options: v.options ?? {},
+    description: v.description,
+  };
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
+
+  const products = await getProducts();
+  const { groups } = buildGroups(products);
+  const group = groups.find((g) => g.slug === id);
+  if (group) {
+    return {
+      title: group.name,
+      description: `${group.name} — choose your options. ${group.variants.length} to pick from, ${group.samePrice ? formatGBP(group.fromPrice) : `from ${formatGBP(group.fromPrice)}`}.`,
+      alternates: { canonical: `/shop/${group.slug}` },
+      openGraph: {
+        title: group.name,
+        description: group.name,
+        images: [{ url: group.image, width: 1100, height: 1100 }],
+      },
+    };
+  }
+
   const product = await getProduct(id);
   if (!product) return { title: "Badge not found" };
+  if (product.group) {
+    return { title: product.group, alternates: { canonical: `/shop/${groupSlugOf(product)}` } };
+  }
 
   return {
     title: product.name,
@@ -42,10 +92,125 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Params) {
+/** The grouped-listing view: breadcrumb + option buttons + per-variant schema. */
+function GroupView({
+  group,
+  initial,
+}: {
+  group: ProductGroup;
+  initial: Record<string, string>;
+}) {
+  const groupUrl = `${SITE_URL}/shop/${group.slug}`;
+  const images = group.variants
+    .flatMap((v) => (v.images && v.images.length > 0 ? v.images : [v.image]))
+    .map(crawlableImageUrl);
+
+  // Keep one offer per variant (own price, stock and URL incl. ?options) so
+  // Google Merchant Center / rich results stay per-variant.
+  const offers = group.variants.map((v) => ({
+    "@type": "Offer",
+    priceCurrency: "GBP",
+    price: (v.unitAmount / 100).toFixed(2),
+    availability:
+      v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+    url: `${groupUrl}${variantQuery(v)}`,
+    sku: v.id,
+    seller: { "@type": "Organization", name: "The Badge Collective" },
+    shippingDetails: {
+      "@type": "OfferShippingDetails",
+      shippingRate: { "@type": "MonetaryAmount", value: "3.99", currency: "GBP" },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "GB" },
+    },
+  }));
+
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: group.name,
+    description: group.name,
+    image: images,
+    sku: group.slug,
+    url: groupUrl,
+    brand: { "@type": "Brand", name: "The Badge Collective" },
+    offers,
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE_URL}/shop` },
+      { "@type": "ListItem", position: 2, name: group.name, item: groupUrl },
+    ],
+  };
+
+  return (
+    <div className="py-10 sm:py-14">
+      <JsonLd data={productSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      <Container>
+        <nav aria-label="Breadcrumb" className="label-caps flex items-center gap-2 text-muted-foreground/70">
+          <Link href="/shop" className="transition-colors duration-300 hover:text-foreground">
+            Shop
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-muted-foreground">{group.name}</span>
+        </nav>
+
+        <VariantSelector
+          groupName={group.name}
+          variants={group.variants.map(toVariantData)}
+          initial={initial}
+        />
+
+        {/* Source request */}
+        <div className="mt-12 max-w-xl rounded-md border border-border bg-surface/50 p-6">
+          <h2 className="font-serif text-lg text-foreground">
+            Can&apos;t find what you&apos;re looking for?
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Message us on WhatsApp and we&apos;ll do our best to source it.
+          </p>
+          <div className="mt-5">
+            <WhatsAppButton
+              variant="outline"
+              size="default"
+              message={`Hi Badge Collective, I'm looking for a specific badge: `}
+              label="Message us on WhatsApp"
+            />
+          </div>
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+export default async function ProductPage({ params, searchParams }: Params) {
   const { id } = await params;
+
+  // 1) A grouped listing? (/shop/<group_slug>)
+  const products = await getProducts();
+  const { groups } = buildGroups(products);
+  const group = groups.find((g) => g.slug === id);
+  if (group) {
+    const sp = (await searchParams) ?? {};
+    const initial: Record<string, string> = {};
+    for (const [type, values] of Object.entries(group.valuesByType)) {
+      const raw = sp[type];
+      if (typeof raw === "string") {
+        const match = valueFromSlug(values, raw);
+        if (match) initial[type] = match;
+      }
+    }
+    return <GroupView group={group} initial={initial} />;
+  }
+
+  // 2) A single product id. A grouped variant id redirects to its group page.
   const product = await getProduct(id);
   if (!product) notFound();
+  if (product.group) {
+    redirect(`/shop/${groupSlugOf(product)}${variantQuery(product)}`);
+  }
 
   const inStock = product.stock > 0;
   const lowStock = inStock && product.stock <= 5;

@@ -6,6 +6,7 @@
  * listings. It reads straight from Stripe, so prices and stock stay in sync.
  */
 import { getProduct, getProducts } from "@/lib/products";
+import { groupSlugOf, variantQuery } from "@/lib/groups";
 import { SITE_URL, crawlableImageUrl, productColour } from "@/lib/seo/site-url";
 
 export const revalidate = 3600;
@@ -37,11 +38,16 @@ export async function GET() {
         .map((img) => `      <g:additional_image_link>${esc(img)}</g:additional_image_link>`)
         .join("\n");
       const colour = productColour(p.name, p.color);
+      // Grouped variants link to the group page with the variant pre-selected,
+      // so the feed keeps one entry per variant pointing at the right option.
+      const link = p.group
+        ? `${SITE_URL}/shop/${groupSlugOf(p)}${variantQuery(p)}`
+        : `${SITE_URL}/shop/${p.id}`;
       return `    <item>
       <g:id>${esc(p.id)}</g:id>
       <g:title>${esc(p.name.slice(0, 150))}</g:title>
       <g:description>${esc((p.description || p.name).slice(0, 5000))}</g:description>
-      <g:link>${esc(`${SITE_URL}/shop/${p.id}`)}</g:link>
+      <g:link>${esc(link)}</g:link>
       <g:image_link>${esc(images[0])}</g:image_link>
 ${extra ? extra + "\n" : ""}      <g:availability>${p.stock > 0 ? "in_stock" : "out_of_stock"}</g:availability>
       <g:price>${(p.unitAmount / 100).toFixed(2)} GBP</g:price>

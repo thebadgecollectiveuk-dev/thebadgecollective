@@ -7,6 +7,8 @@
  */
 import type Stripe from "stripe";
 
+import { unstable_cache } from "next/cache";
+
 import { stripe } from "./stripe";
 import { brandForName } from "./brands";
 
@@ -56,6 +58,11 @@ export type Product = {
   tradePriceMeta?: number | null; // metadata `trade_price` (pence)
   tradeExclude?: boolean; // metadata `trade_exclude=true` (or `trade=false`) hides it from trade
   hidden?: boolean; // metadata `hide_from_shop=true` — stays active in Stripe (e.g. for payment links) but is hidden from the website
+  // Variant grouping (Stripe metadata) — see src/lib/groups.ts. Products with no `group` are unaffected.
+  group?: string | null; // metadata `group` — shared listing name
+  groupSlug?: string | null; // metadata `group_slug` — listing URL slug
+  groupOrder?: number | null; // metadata `group_order` — sorts variants
+  options?: Record<string, string>; // any `opt_*` metadata key -> value (key without the "opt_" prefix)
 };
 
 const PRODUCTS: Product[] = [
@@ -166,6 +173,17 @@ function readStock(metadata: Stripe.Metadata, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/** Collect variant option values from `opt_*` metadata keys (key without the prefix). */
+function readOptions(metadata: Stripe.Metadata): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(metadata)) {
+    if (k.startsWith("opt_") && typeof v === "string" && v.trim() !== "") {
+      out[k.slice(4)] = v;
+    }
+  }
+  return out;
+}
+
 function fromStripe(p: Stripe.Product): Product {
   const price = p.default_price as Stripe.Price | null;
   return {
@@ -184,6 +202,13 @@ function fromStripe(p: Stripe.Product): Product {
     tradePriceMeta: p.metadata.trade_price ? Number(p.metadata.trade_price) : null,
     tradeExclude: p.metadata.trade_exclude === "true" || p.metadata.trade === "false",
     hidden: p.metadata.hide_from_shop === "true",
+    group: p.metadata.group || null,
+    groupSlug: p.metadata.group_slug || null,
+    groupOrder:
+      p.metadata.group_order && p.metadata.group_order.trim() !== ""
+        ? Number(p.metadata.group_order)
+        : null,
+    options: readOptions(p.metadata),
     pricingMode:
       p.metadata.pricing === "packs"
         ? "packs"
@@ -193,18 +218,32 @@ function fromStripe(p: Stripe.Product): Product {
   };
 }
 
+// Cache the active-product list for 60s so pages that render per request
+// (e.g. the shop grid, which reads the brand from the URL) don't hit Stripe on
+// every view. Dashboard edits still appear within a minute.
+const cachedActiveProducts = stripe
+  ? unstable_cache(
+      async () =>
+        (
+          await stripe!.products.list({
+            active: true,
+            expand: ["data.default_price"],
+            limit: 100,
+          })
+        ).data,
+      ["shop-active-products"],
+      { revalidate: 60 },
+    )
+  : null;
+
 /** Return all active products. Reads Stripe in live mode, mock data otherwise. */
 export async function getProducts(): Promise<Product[]> {
-  if (!stripe) return PRODUCTS;
+  if (!cachedActiveProducts) return PRODUCTS;
 
   try {
-    const res = await stripe.products.list({
-      active: true,
-      expand: ["data.default_price"],
-      limit: 100,
-    });
+    const data = await cachedActiveProducts();
     // Only sellable products (those with a usable price).
-    return res.data
+    return data
       .map(fromStripe)
       .filter((p) => p.priceId && p.unitAmount > 0 && !p.hidden);
   } catch (err) {
