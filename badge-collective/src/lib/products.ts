@@ -7,6 +7,8 @@
  */
 import type Stripe from "stripe";
 
+import { unstable_cache } from "next/cache";
+
 import { stripe } from "./stripe";
 import { brandForName } from "./brands";
 
@@ -209,18 +211,32 @@ function fromStripe(p: Stripe.Product): Product {
   };
 }
 
+// Cache the active-product list for 60s so pages that render per request
+// (e.g. the shop grid, which reads the brand from the URL) don't hit Stripe on
+// every view. Dashboard edits still appear within a minute.
+const cachedActiveProducts = stripe
+  ? unstable_cache(
+      async () =>
+        (
+          await stripe!.products.list({
+            active: true,
+            expand: ["data.default_price"],
+            limit: 100,
+          })
+        ).data,
+      ["shop-active-products"],
+      { revalidate: 60 },
+    )
+  : null;
+
 /** Return all active products. Reads Stripe in live mode, mock data otherwise. */
 export async function getProducts(): Promise<Product[]> {
-  if (!stripe) return PRODUCTS;
+  if (!cachedActiveProducts) return PRODUCTS;
 
   try {
-    const res = await stripe.products.list({
-      active: true,
-      expand: ["data.default_price"],
-      limit: 100,
-    });
+    const data = await cachedActiveProducts();
     // Only sellable products (those with a usable price).
-    return res.data
+    return data
       .map(fromStripe)
       .filter((p) => p.priceId && p.unitAmount > 0 && !p.hidden);
   } catch (err) {
