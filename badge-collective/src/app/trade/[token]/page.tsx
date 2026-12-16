@@ -2,16 +2,22 @@ import Link from "next/link";
 import { Truck, Package, MessageCircle } from "lucide-react";
 
 import { getProducts } from "@/lib/products";
+import { BRANDS } from "@/lib/brands";
+import { cn } from "@/lib/utils";
 import { Container } from "@/components/site/container";
 import { Eyebrow, ChromeRule } from "@/components/site/section";
 import { TradeProductCard } from "@/components/trade/TradeProductCard";
 import { tradeInfoFor } from "@/lib/trade/pricing";
 import { WHATSAPP_PREORDER_DISPLAY, WHATSAPP_PREORDER_DIGITS } from "@/lib/trade/config";
 
-type Props = { params: Promise<{ token: string }> };
+type Props = {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ brand?: string }>;
+};
 
-export default async function TradeShopPage({ params }: Props) {
+export default async function TradeShopPage({ params, searchParams }: Props) {
   const { token } = await params;
+  const { brand: brandParam } = await searchParams;
   const basePath = `/trade/${token}`;
   const products = await getProducts();
 
@@ -34,6 +40,22 @@ export default async function TradeShopPage({ params }: Props) {
       unmapped.map((p) => `${p.name} (${(p.unitAmount / 100).toFixed(2)})`).join(", "),
     );
   }
+
+  // Brand categories, same as the main shop. Each product is placed in a brand
+  // automatically from its title (see src/lib/brands.ts), so new products land
+  // in the right category with no extra setup. Only brands that actually have
+  // trade products get a chip; anything that matches no brand goes under "Other".
+  const OTHER = "other";
+  const brandOf = (p: (typeof products)[number]) => p.brand ?? OTHER;
+  const present = new Set(eligible.map(({ product }) => brandOf(product)));
+  const chips = [
+    { slug: "all", label: "All" },
+    ...BRANDS.filter((b) => present.has(b.slug)),
+    ...(present.has(OTHER) ? [{ slug: OTHER, label: "Other" }] : []),
+  ];
+  const active = chips.some((c) => c.slug === brandParam) ? (brandParam as string) : "all";
+  const shown =
+    active === "all" ? eligible : eligible.filter(({ product }) => brandOf(product) === active);
 
   const waPreorder = `https://wa.me/${WHATSAPP_PREORDER_DIGITS}?text=${encodeURIComponent(
     "Hi Badge Collective, I'd like to ask about trade pre-orders.",
@@ -88,10 +110,36 @@ export default async function TradeShopPage({ params }: Props) {
           </ul>
         </div>
 
-        {/* Grid */}
+        {/* Brand categories */}
         {eligible.length > 0 ? (
-          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3">
-            {eligible.map(({ product, info }, i) => (
+          <nav aria-label="Brands" className="mt-12 flex flex-wrap justify-center gap-2">
+            {chips.map((c) => {
+              const isActive = c.slug === active;
+              const href = c.slug === "all" ? basePath : `${basePath}?brand=${c.slug}`;
+              return (
+                <Link
+                  key={c.slug}
+                  href={href}
+                  scroll={false}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "label-caps rounded-full border px-4 py-2 transition-colors duration-200",
+                    isActive
+                      ? "border-chrome bg-surface text-foreground"
+                      : "border-border text-muted-foreground hover:border-chrome/50 hover:text-foreground",
+                  )}
+                >
+                  {c.label}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
+
+        {/* Grid */}
+        {shown.length > 0 ? (
+          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3">
+            {shown.map(({ product, info }, i) => (
               <TradeProductCard
                 key={product.id}
                 product={product}
