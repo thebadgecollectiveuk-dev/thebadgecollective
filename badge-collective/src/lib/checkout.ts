@@ -55,6 +55,18 @@ export async function createCheckoutSession(items: CartItem[]) {
         },
       },
       {
+        // Optional upgrade — flat £4.99, Royal Mail Tracked 24 (tracked, next-day aim).
+        shipping_rate_data: {
+          type: "fixed_amount",
+          fixed_amount: { amount: 499, currency: "gbp" },
+          display_name: "Royal Mail Tracked 24",
+          delivery_estimate: {
+            minimum: { unit: "business_day", value: 1 },
+            maximum: { unit: "business_day", value: 2 },
+          },
+        },
+      },
+      {
         // Optional upgrade — flat £15, guaranteed next working day.
         shipping_rate_data: {
           type: "fixed_amount",

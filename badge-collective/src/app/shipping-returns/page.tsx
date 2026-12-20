@@ -21,6 +21,11 @@ export default function ShippingReturnsPage() {
         delivery aim of <strong>2 to 3 working days</strong> once posted.
       </p>
       <p>
+        Want it tracked? <strong>Royal Mail Tracked 24</strong> is available at
+        checkout for a flat <strong>£4.99</strong>, with a next working day
+        delivery aim once posted and tracking to your door.
+      </p>
+      <p>
         Need it sooner? <strong>Royal Mail Guaranteed Next Day</strong> is
         available at checkout for a flat <strong>£15</strong>. Order by 12pm
         Mon&ndash;Fri for next working day delivery.

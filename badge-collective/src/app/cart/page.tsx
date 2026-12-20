@@ -99,7 +99,8 @@ export default function CartPage() {
                 </div>
                 <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
                   Free on orders over £65, otherwise a flat £3.99 for postage
-                  &amp; packaging via Royal Mail. Royal Mail Guaranteed Next Day
+                  &amp; packaging via Royal Mail. Royal Mail Tracked 24 available
+                  at checkout for £4.99. Royal Mail Guaranteed Next Day
                   available at checkout for £15 &mdash; order by 12pm Mon&ndash;Fri
                   for next working day delivery. Taxes included where applicable.
                 </p>
