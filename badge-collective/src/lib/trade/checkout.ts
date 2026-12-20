@@ -8,7 +8,13 @@ import { getProduct } from "@/lib/products";
 import { formatGBP } from "@/lib/format";
 import { isValidTradeToken } from "./access";
 import { tradeInfoFor } from "./pricing";
-import { TIERS, tradeShippingFor, type TradeTier } from "./config";
+import {
+  TIERS,
+  TRADE_NEXT_DAY_PENCE,
+  TRADE_TRACKED_24_PENCE,
+  tradeShippingFor,
+  type TradeTier,
+} from "./config";
 
 export type TradeCheckoutLine = { productId: string; quantity: number };
 export type TradeCheckoutResult = { error: string };
@@ -107,14 +113,39 @@ export async function createTradeCheckout(
     ],
     shipping_options: [
       {
+        // Default — kept first so Stripe pre-selects it. Free at or over £100.
         shipping_rate_data: {
           type: "fixed_amount",
           fixed_amount: { amount: shippingAmount, currency: "gbp" },
           display_name:
-            shippingAmount === 0 ? "Free UK Shipping" : "Royal Mail Postage & Packaging",
+            shippingAmount === 0
+              ? "Free UK Shipping (Royal Mail Tracked 48)"
+              : "Royal Mail Tracked 48",
           delivery_estimate: {
             minimum: { unit: "business_day", value: 2 },
             maximum: { unit: "business_day", value: 3 },
+          },
+        },
+      },
+      {
+        shipping_rate_data: {
+          type: "fixed_amount",
+          fixed_amount: { amount: TRADE_TRACKED_24_PENCE, currency: "gbp" },
+          display_name: "Royal Mail Tracked 24",
+          delivery_estimate: {
+            minimum: { unit: "business_day", value: 1 },
+            maximum: { unit: "business_day", value: 2 },
+          },
+        },
+      },
+      {
+        shipping_rate_data: {
+          type: "fixed_amount",
+          fixed_amount: { amount: TRADE_NEXT_DAY_PENCE, currency: "gbp" },
+          display_name: "Royal Mail Guaranteed Next Day",
+          delivery_estimate: {
+            minimum: { unit: "business_day", value: 1 },
+            maximum: { unit: "business_day", value: 1 },
           },
         },
       },

@@ -6,8 +6,6 @@
  * unless a product overrides them via Stripe metadata (`trade_tier` or `trade_price`).
  */
 
-import { SHIPPING_PENCE } from "@/lib/format";
-
 export type TradeTier = "standard" | "mid" | "porsche" | "top";
 
 /** Trade price (pence) and minimum number of sets for each tier. */
@@ -39,11 +37,17 @@ export const WHATSAPP_PREORDER_DISPLAY = "+44 7856 077278";
 export const WHATSAPP_PREORDER_DIGITS = "447856077278";
 
 /**
- * Trade free-shipping threshold (pence) — kept separate from the retail one in
- * format.ts so the retail threshold can change without affecting trade.
- * Trade: free over £100, otherwise the same flat Royal Mail rate.
+ * Trade shipping (pence) — kept separate from retail (format.ts) so either can
+ * change without affecting the other. All trade options are tracked.
+ * Default: Royal Mail Tracked 48, free at or over £100.
+ * Upgrades (always charged): Tracked 24 and Guaranteed Next Day.
  */
 export const TRADE_FREE_SHIPPING_THRESHOLD_PENCE = 10000;
+export const TRADE_TRACKED_48_PENCE = 499;
+export const TRADE_TRACKED_24_PENCE = 699;
+export const TRADE_NEXT_DAY_PENCE = 1500;
+
+/** Default (Tracked 48) trade shipping for a subtotal — free at or over the threshold. */
 export function tradeShippingFor(subtotalPence: number): number {
-  return subtotalPence >= TRADE_FREE_SHIPPING_THRESHOLD_PENCE ? 0 : SHIPPING_PENCE;
+  return subtotalPence >= TRADE_FREE_SHIPPING_THRESHOLD_PENCE ? 0 : TRADE_TRACKED_48_PENCE;
 }

@@ -147,7 +147,7 @@ export default function TradeCartPage({ params }: Props) {
                 <span className="tabular-nums text-foreground">{formatGBP(subtotal)}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">UK shipping</span>
+                <span className="text-muted-foreground">UK shipping (Tracked 48)</span>
                 <span className="tabular-nums text-foreground">
                   {shipping === 0 ? "Free" : formatGBP(shipping)}
                 </span>
@@ -158,6 +158,11 @@ export default function TradeCartPage({ params }: Props) {
                   {formatGBP(subtotal + shipping)}
                 </span>
               </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Royal Mail Tracked 48, free on orders over £100, otherwise £4.99.
+                Tracked 24 (£6.99) and Guaranteed Next Day (£15) available at
+                checkout.
+              </p>
 
               {shortfalls.length > 0 ? (
                 <p className="flex items-start gap-2 text-xs text-amber-400">
