@@ -53,6 +53,11 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
   prod_VZrltRimY9tNmE: [`${DIR}/ford-centre-caps-54mm-blue.jpg`],
   prod_VZrlVWOpftgR5i: [`${DIR}/ford-centre-caps-54mm-black.jpg`],
   prod_VZrllRkp0aDkkK: [`${DIR}/ford-centre-caps-54mm-navy-silver.jpg`],
+  // Jaguar Centre Caps, 59mm
+  prod_VZrlMhO3dtCByE: [`${DIR}/jaguar-centre-caps-59mm-blue.jpg`],
+  prod_VZrlp505wa9zmf: [`${DIR}/jaguar-centre-caps-59mm-black.jpg`],
+  prod_VZrlsis9sBKqqm: [`${DIR}/jaguar-centre-caps-59mm-green.jpg`],
+  prod_VZrlNjIVcyLsRk: [`${DIR}/jaguar-centre-caps-59mm-red.jpg`],
 };
 
 export const GROUP_COVERS: Record<string, string> = {
@@ -64,6 +69,7 @@ export const GROUP_COVERS: Record<string, string> = {
   "vw-centre-caps": `${DIR}/vw-centre-caps-65mm-and-56mm.jpg`,
   "land-rover-centre-caps-63mm": `${DIR}/land-rover-centre-caps-63mm-all.jpg`,
   "ford-centre-caps-54mm": `${DIR}/ford-centre-caps-54mm-all.jpg`,
+  "jaguar-centre-caps-59mm": `${DIR}/jaguar-centre-caps-59mm-all.jpg`,
 };
 
 /**
@@ -78,6 +84,7 @@ export const FIRST_IN_BRAND: string[] = [
   "vw-centre-caps",
   "land-rover-centre-caps-63mm",
   "ford-centre-caps-54mm",
+  "jaguar-centre-caps-59mm",
 ];
 
 /**
@@ -134,6 +141,13 @@ const fordCap = (groupOrder: number, colour: string): GroupOverride => ({
   options: { colour },
 });
 
+const jaguarCap = (groupOrder: number, colour: string): GroupOverride => ({
+  group: "59mm Jaguar Centre Caps | Set of 4",
+  groupSlug: "jaguar-centre-caps-59mm",
+  groupOrder,
+  options: { colour },
+});
+
 export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_V1ZQV3q6GifIgb: wingBadge(1, "45×15mm Silver"),
   prod_V1ZLeKOhK24mhW: wingBadge(2, "45×15mm Black"),
@@ -161,4 +175,8 @@ export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_VZrltRimY9tNmE: fordCap(1, "Blue"),
   prod_VZrlVWOpftgR5i: fordCap(2, "Black"),
   prod_VZrllRkp0aDkkK: fordCap(3, "Navy & Silver"),
+  prod_VZrlMhO3dtCByE: jaguarCap(1, "Blue"),
+  prod_VZrlp505wa9zmf: jaguarCap(2, "Black"),
+  prod_VZrlsis9sBKqqm: jaguarCap(3, "Green"),
+  prod_VZrlNjIVcyLsRk: jaguarCap(4, "Red"),
 };
