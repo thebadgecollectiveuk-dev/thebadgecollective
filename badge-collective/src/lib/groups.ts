@@ -149,7 +149,10 @@ export function shopListings(products: Product[]): ShopListing[] {
     const to = out.findIndex((l) => listingBrands(l).some((b) => brands.includes(b)));
     if (to < from) out.splice(to, 0, ...out.splice(from, 1));
   }
-  return out;
+  // Valve caps always go last, on the full shop page and in every brand.
+  const isValveCap = (l: ShopListing) =>
+    /valve cap/i.test(l.kind === "group" ? l.group.name : l.product.name);
+  return [...out.filter((l) => !isValveCap(l)), ...out.filter(isValveCap)];
 }
 
 /** Brand slugs a listing belongs to (a group spans all its variants' brands). */

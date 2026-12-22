@@ -77,6 +77,13 @@ export const GROUP_COVERS: Record<string, string> = {
  * Use the group slug, or the Stripe product id for an ungrouped product.
  */
 export const FIRST_IN_BRAND: string[] = [
+  "bmw-floating-centre-caps",
+  "bmw-floating-50th",
+  "bmw-centre-caps",
+  "bmw-centre-caps-50th",
+  "bmw-m-sport-wing-badges",
+  "prod_Ujfm9elyqm6tcJ", // M Sport wheel badges 17x9mm
+  "prod_V9ixZJXmpMyeLb", // BMW wheel refresh bundle
   "mercedes-centre-caps-75mm",
   "audi-centre-caps",
   "porsche-centre-caps-75mm",
