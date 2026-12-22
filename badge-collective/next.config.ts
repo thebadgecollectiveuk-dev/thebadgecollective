@@ -38,7 +38,7 @@ const roverRedirects = [
   {
     source: ROVER_OLD,
     has: [{ type: "query" as const, key: "model", value: "land-rover" }],
-    destination: "/shop/prod_V1vfOyDoWQzHxH",
+    destination: "/shop/land-rover-centre-caps-63mm",
     permanent: false,
   },
   { source: ROVER_OLD, destination: "/shop/prod_V1vdYT7m4FANbR", permanent: false },

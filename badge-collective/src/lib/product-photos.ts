@@ -40,6 +40,15 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
     `${DIR}/vw-centre-caps-60mm-blue-silver.jpg`,
     `${DIR}/vw-centre-caps-60mm-blue-silver-parts.jpg`,
   ],
+  // Land Rover Centre Caps, 63mm
+  prod_V1vfOyDoWQzHxH: [`${DIR}/land-rover-centre-caps-63mm-black-silver-rim.jpg`],
+  prod_VrDtQS99DPIQWn: [`${DIR}/land-rover-centre-caps-63mm-black.jpg`],
+  prod_VrDtizFidMGJ28: [`${DIR}/land-rover-centre-caps-63mm-black-green-oval-silver-rim.jpg`],
+  prod_VrDtzf5dHWR84o: [`${DIR}/land-rover-centre-caps-63mm-black-dark-green-oval.jpg`],
+  prod_VrDtryEYsiqQWG: [`${DIR}/land-rover-centre-caps-63mm-silver.jpg`],
+  prod_VrDtuCogAfGMw8: [`${DIR}/land-rover-centre-caps-63mm-silver-black-oval.jpg`],
+  prod_VrDts5HnRDVg7y: [`${DIR}/land-rover-centre-caps-63mm-silver-green-oval.jpg`],
+  prod_VrDt7b1UKqGoBk: [`${DIR}/land-rover-centre-caps-63mm-silver-green-gold-oval.jpg`],
 };
 
 export const GROUP_COVERS: Record<string, string> = {
@@ -49,6 +58,7 @@ export const GROUP_COVERS: Record<string, string> = {
   "audi-centre-caps": `${DIR}/audi-centre-caps-all.jpg`,
   "porsche-centre-caps-75mm": `${DIR}/porsche-centre-caps-75mm-all.jpg`,
   "vw-centre-caps": `${DIR}/vw-centre-caps-65mm-and-56mm.jpg`,
+  "land-rover-centre-caps-63mm": `${DIR}/land-rover-centre-caps-63mm-all.jpg`,
 };
 
 /**
@@ -61,6 +71,7 @@ export const FIRST_IN_BRAND: string[] = [
   "porsche-centre-caps-75mm",
   "prod_VO4LtesSrUQLkw", // Porsche keyring, ahead of the valve caps
   "vw-centre-caps",
+  "land-rover-centre-caps-63mm",
 ];
 
 /**
@@ -103,6 +114,13 @@ const vwCap = (groupOrder: number, size: string): GroupOverride => ({
   options: { size },
 });
 
+const landRoverCap = (groupOrder: number, colour: string): GroupOverride => ({
+  group: "63mm Land Rover Centre Caps | Set of 4",
+  groupSlug: "land-rover-centre-caps-63mm",
+  groupOrder,
+  options: { colour },
+});
+
 export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_V1ZQV3q6GifIgb: wingBadge(1, "45×15mm Silver"),
   prod_V1ZLeKOhK24mhW: wingBadge(2, "45×15mm Black"),
@@ -119,4 +137,12 @@ export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_VO41l2JlDWOj5I: porscheCap(3, "Grey"),
   prod_VrDmVBn0yryaxv: vwCap(1, "56mm"),
   prod_VO4DxPC3jhST4R: vwCap(2, "65mm"),
+  prod_V1vfOyDoWQzHxH: landRoverCap(1, "Black with Silver Rim"),
+  prod_VrDtQS99DPIQWn: landRoverCap(2, "Black"),
+  prod_VrDtizFidMGJ28: landRoverCap(3, "Black with Green Oval & Silver Rim"),
+  prod_VrDtzf5dHWR84o: landRoverCap(4, "Black with Dark Green Oval"),
+  prod_VrDtryEYsiqQWG: landRoverCap(5, "Silver"),
+  prod_VrDtuCogAfGMw8: landRoverCap(6, "Silver with Black Oval"),
+  prod_VrDts5HnRDVg7y: landRoverCap(7, "Silver with Green Oval"),
+  prod_VrDt7b1UKqGoBk: landRoverCap(8, "Silver with Dark Green & Gold Oval"),
 };
