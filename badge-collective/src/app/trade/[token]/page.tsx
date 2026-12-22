@@ -155,35 +155,6 @@ export default async function TradeShopPage({ params, searchParams }: Props) {
           </p>
         )}
 
-        {/* Unmapped products — owner note */}
-        {unmapped.length > 0 ? (
-          <div className="mx-auto mt-16 max-w-3xl rounded-md border border-dashed border-border bg-surface/30 p-6">
-            <h2 className="font-serif text-lg text-foreground">
-              Not yet priced for trade ({unmapped.length})
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              These products don&apos;t match a trade tier, so they&apos;re hidden
-              from the trade shop. Set their retail price to a tier price, or add a{" "}
-              <code className="text-chrome">trade_tier</code> /{" "}
-              <code className="text-chrome">trade_price</code> on the product in
-              Stripe to include them.
-            </p>
-            <ul className="mt-4 space-y-1 text-sm text-muted-foreground/80">
-              {unmapped.map((p) => (
-                <li key={p.id} className="flex justify-between gap-4">
-                  <span>{p.name}</span>
-                  <span className="tabular-nums">
-                    {(p.unitAmount / 100).toLocaleString("en-GB", {
-                      style: "currency",
-                      currency: "GBP",
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
         <p className="mt-12 text-center">
           <Link
             href={`${basePath}/cart`}
