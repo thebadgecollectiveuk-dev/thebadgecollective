@@ -10,7 +10,7 @@
  */
 import type { Product } from "./products";
 import { brandForName } from "./brands";
-import { GROUP_COVERS } from "./product-photos";
+import { FIRST_IN_BRAND, GROUP_COVERS } from "./product-photos";
 
 // Preferred display order for option rows; anything else falls after, A–Z.
 const OPTION_ORDER = ["size", "colour", "style", "model", "brand"];
@@ -139,6 +139,14 @@ export function shopListings(products: Product[]): ShopListing[] {
     } else {
       out.push({ kind: "single", product: p });
     }
+  }
+  // Move pinned listings to just before the first other listing of their brand.
+  for (const slug of FIRST_IN_BRAND) {
+    const from = out.findIndex((l) => l.kind === "group" && l.group.slug === slug);
+    if (from < 0) continue;
+    const brands = listingBrands(out[from]);
+    const to = out.findIndex((l) => listingBrands(l).some((b) => brands.includes(b)));
+    if (to < from) out.splice(to, 0, ...out.splice(from, 1));
   }
   return out;
 }

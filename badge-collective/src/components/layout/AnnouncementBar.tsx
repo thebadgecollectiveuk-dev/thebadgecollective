@@ -12,7 +12,7 @@ export function AnnouncementBar() {
     <div className="border-b border-border bg-surface/60">
       <p className="mx-auto max-w-6xl px-4 py-2 text-center text-xs text-muted-foreground sm:text-sm">
         Our next order day is{" "}
-        <strong className="text-foreground">Monday 28 December</strong>.{" "}
+        <strong className="text-foreground">Tuesday 29 December</strong>.{" "}
         <a
           href={WHATSAPP_LINK}
           target="_blank"

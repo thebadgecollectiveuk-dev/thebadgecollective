@@ -32,7 +32,7 @@ export default function ShippingReturnsPage() {
       </p>
       <p>
         <strong>Christmas orders:</strong> our next order day is{" "}
-        <strong>Monday 28 December</strong>.
+        <strong>Tuesday 29 December</strong>.
       </p>
       <p>
         You will receive an email confirmation when your order is placed, and a
