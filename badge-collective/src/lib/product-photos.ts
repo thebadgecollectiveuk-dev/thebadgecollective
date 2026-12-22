@@ -33,6 +33,13 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
   prod_VO3x3DhUyZa6qF: [`${DIR}/porsche-centre-caps-75mm-black.jpg`],
   prod_VO402v7LsRdMfZ: [`${DIR}/porsche-centre-caps-75mm-silver.jpg`],
   prod_VO41l2JlDWOj5I: [`${DIR}/porsche-centre-caps-75mm-grey.jpg`],
+  // Volkswagen Centre Caps
+  prod_VrDmVBn0yryaxv: [`${DIR}/vw-centre-caps-56mm.jpg`],
+  prod_VO4DxPC3jhST4R: [`${DIR}/vw-centre-caps-65mm.jpg`],
+  prod_VZrlrjcuIoUbyj: [
+    `${DIR}/vw-centre-caps-60mm-blue-silver.jpg`,
+    `${DIR}/vw-centre-caps-60mm-blue-silver-parts.jpg`,
+  ],
 };
 
 export const GROUP_COVERS: Record<string, string> = {
@@ -41,6 +48,7 @@ export const GROUP_COVERS: Record<string, string> = {
   "mercedes-centre-caps-75mm": `${DIR}/mercedes-centre-caps-75mm-both.jpg`,
   "audi-centre-caps": `${DIR}/audi-centre-caps-all.jpg`,
   "porsche-centre-caps-75mm": `${DIR}/porsche-centre-caps-75mm-all.jpg`,
+  "vw-centre-caps": `${DIR}/vw-centre-caps-65mm-and-56mm.jpg`,
 };
 
 /**
@@ -52,6 +60,7 @@ export const FIRST_IN_BRAND: string[] = [
   "audi-centre-caps",
   "porsche-centre-caps-75mm",
   "prod_VO4LtesSrUQLkw", // Porsche keyring, ahead of the valve caps
+  "vw-centre-caps",
 ];
 
 /**
@@ -87,6 +96,13 @@ const porscheCap = (groupOrder: number, colour: string): GroupOverride => ({
   options: { colour },
 });
 
+const vwCap = (groupOrder: number, size: string): GroupOverride => ({
+  group: "Centre Caps for Volkswagen | Set of 4",
+  groupSlug: "vw-centre-caps",
+  groupOrder,
+  options: { size },
+});
+
 export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_V1ZQV3q6GifIgb: wingBadge(1, "45×15mm Silver"),
   prod_V1ZLeKOhK24mhW: wingBadge(2, "45×15mm Black"),
@@ -101,4 +117,6 @@ export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_VO3x3DhUyZa6qF: porscheCap(1, "Black"),
   prod_VO402v7LsRdMfZ: porscheCap(2, "Silver"),
   prod_VO41l2JlDWOj5I: porscheCap(3, "Grey"),
+  prod_VrDmVBn0yryaxv: vwCap(1, "56mm"),
+  prod_VO4DxPC3jhST4R: vwCap(2, "65mm"),
 };
