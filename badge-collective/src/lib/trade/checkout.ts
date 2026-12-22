@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
 import { getProduct } from "@/lib/products";
 import { formatGBP } from "@/lib/format";
+import { SHOP_PRODUCT_KEY } from "@/lib/stock";
 import { absoluteUrl } from "@/lib/seo/site-url";
 import { isValidTradeToken } from "./access";
 import { tradeInfoFor } from "./pricing";
@@ -37,6 +38,7 @@ export async function createTradeCheckout(
   if (!items || items.length === 0) return { error: "Your trade bag is empty." };
 
   const lines: {
+    productId: string;
     name: string;
     image: string | null;
     unit: number;
@@ -59,6 +61,7 @@ export async function createTradeCheckout(
 
     const qty = Math.max(1, Math.min(product.stock, Math.round(item.quantity)));
     lines.push({
+      productId: product.id,
       name: product.name,
       image: product.image && !product.image.endsWith("/placeholder.jpg") ? absoluteUrl(product.image) : null,
       unit: info.tradePricePence,
@@ -100,7 +103,12 @@ export async function createTradeCheckout(
       price_data: {
         currency: "gbp",
         unit_amount: l.unit,
-        product_data: l.image ? { name: l.name, images: [l.image] } : { name: l.name },
+        product_data: {
+          name: l.name,
+          ...(l.image ? { images: [l.image] } : {}),
+          // Lets the webhook take the sale off the right product's stock.
+          metadata: { [SHOP_PRODUCT_KEY]: l.productId },
+        },
       },
     })),
     shipping_address_collection: { allowed_countries: ["GB"] },
