@@ -101,8 +101,10 @@ function GroupView({
   initial: Record<string, string>;
 }) {
   const groupUrl = `${SITE_URL}/shop/${group.slug}`;
-  const images = group.variants
-    .flatMap((v) => (v.images && v.images.length > 0 ? v.images : [v.image]))
+  const images = [
+    ...(group.cover ? [group.cover] : []),
+    ...group.variants.flatMap((v) => (v.images && v.images.length > 0 ? v.images : [v.image])),
+  ]
     .map(crawlableImageUrl);
 
   // Keep one offer per variant (own price, stock and URL incl. ?options) so
@@ -161,6 +163,7 @@ function GroupView({
           groupName={group.name}
           variants={group.variants.map(toVariantData)}
           initial={initial}
+          cover={group.cover}
         />
 
         {/* Source request */}

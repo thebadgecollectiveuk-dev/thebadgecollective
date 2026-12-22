@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
 import { getProduct } from "@/lib/products";
 import { formatGBP } from "@/lib/format";
+import { absoluteUrl } from "@/lib/seo/site-url";
 import { isValidTradeToken } from "./access";
 import { tradeInfoFor } from "./pricing";
 import {
@@ -59,7 +60,7 @@ export async function createTradeCheckout(
     const qty = Math.max(1, Math.min(product.stock, Math.round(item.quantity)));
     lines.push({
       name: product.name,
-      image: product.image && product.image.startsWith("http") ? product.image : null,
+      image: product.image && !product.image.endsWith("/placeholder.jpg") ? absoluteUrl(product.image) : null,
       unit: info.tradePricePence,
       qty,
       tier: info.tier,

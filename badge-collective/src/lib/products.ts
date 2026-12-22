@@ -11,6 +11,7 @@ import { unstable_cache } from "next/cache";
 
 import { stripe } from "./stripe";
 import { brandForName } from "./brands";
+import { GROUP_OVERRIDES, PRODUCT_PHOTOS } from "./product-photos";
 
 /** A fixed quantity pack (e.g. 10 badges for £8.99). */
 export type PackOption = {
@@ -186,13 +187,14 @@ function readOptions(metadata: Stripe.Metadata): Record<string, string> {
 
 function fromStripe(p: Stripe.Product): Product {
   const price = p.default_price as Stripe.Price | null;
+  const photos = PRODUCT_PHOTOS[p.id] ?? p.images ?? [];
   return {
     id: p.id,
     priceId: price?.id ?? "",
     name: p.name,
     description: p.description ?? "",
-    image: p.images[0] ?? "/products/placeholder.jpg",
-    images: p.images ?? [],
+    image: photos[0] ?? "/products/placeholder.jpg",
+    images: photos,
     unitAmount: price?.unit_amount ?? 0,
     currency: "gbp",
     stock: readStock(p.metadata),
@@ -209,6 +211,7 @@ function fromStripe(p: Stripe.Product): Product {
         ? Number(p.metadata.group_order)
         : null,
     options: readOptions(p.metadata),
+    ...GROUP_OVERRIDES[p.id],
     pricingMode:
       p.metadata.pricing === "packs"
         ? "packs"

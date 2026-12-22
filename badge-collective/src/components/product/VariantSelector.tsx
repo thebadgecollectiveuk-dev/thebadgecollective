@@ -33,10 +33,12 @@ export function VariantSelector({
   groupName,
   variants,
   initial,
+  cover = null,
 }: {
   groupName: string;
   variants: VariantData[];
   initial: Sel;
+  cover?: string | null; // front photo, shown until an option is picked
 }) {
   const addItem = useCart((s) => s.addItem);
   const openCart = useCart((s) => s.openCart);
@@ -110,7 +112,7 @@ export function VariantSelector({
   const selId = selected?.id ?? "";
 
   const [mainImage, setMainImage] = React.useState<string>(
-    (selected ?? firstInStock).image,
+    cover && Object.keys(initial).length === 0 ? cover : (selected ?? firstInStock).image,
   );
   const [qty, setQty] = React.useState(1);
   const [added, setAdded] = React.useState(false);
@@ -165,12 +167,13 @@ export function VariantSelector({
         list.push({ src, variantId: v.id });
       }
     };
+    if (cover) list.push({ src: cover, variantId: selId || firstInStock.id });
     if (selected) push(selected);
     for (const v of variants) if (!selected || v.id !== selected.id) push(v);
     const seen = new Set<string>();
     return list.filter((it) => (seen.has(it.src) ? false : (seen.add(it.src), true)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variants, selId]);
+  }, [variants, selId, cover]);
 
   const onThumb = (src: string, variantId: string) => {
     setMainImage(src);

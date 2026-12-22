@@ -10,6 +10,7 @@
  */
 import type { Product } from "./products";
 import { brandForName } from "./brands";
+import { GROUP_COVERS } from "./product-photos";
 
 // Preferred display order for option rows; anything else falls after, A–Z.
 const OPTION_ORDER = ["size", "colour", "style", "model", "brand"];
@@ -50,7 +51,8 @@ export type ProductGroup = {
   valuesByType: Record<string, string[]>; // every type -> its distinct values (in group_order)
   fromPrice: number; // lowest variant price (pence)
   samePrice: boolean; // every variant the same price
-  image: string; // first in-stock variant's image (else first)
+  cover: string | null; // front photo from GROUP_COVERS, if set
+  image: string; // the cover, else first in-stock variant's image (else first)
   anyInStock: boolean;
 };
 
@@ -90,7 +92,8 @@ function toGroup(slug: string, variantsIn: Product[]): ProductGroup {
     valuesByType,
     fromPrice: Math.min(...variants.map((v) => v.unitAmount)),
     samePrice: new Set(variants.map((v) => v.unitAmount)).size === 1,
-    image: (inStock ?? first).image,
+    cover: GROUP_COVERS[slug] ?? null,
+    image: GROUP_COVERS[slug] ?? (inStock ?? first).image,
     anyInStock: variants.some((v) => v.stock > 0),
   };
 }
