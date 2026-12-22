@@ -22,16 +22,24 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
   // Mercedes-Benz Centre Caps, 75mm
   prod_V1XwTFOfTmv7LY: [`${DIR}/mercedes-centre-caps-75mm-black.jpg`],
   prod_V1Xxn1rz4Sbin3: [`${DIR}/mercedes-centre-caps-75mm-blue.jpg`],
+  // Audi Centre Caps
+  prod_VZrlMpjCHfT4A2: [`${DIR}/audi-centre-caps-60mm-black.jpg`],
+  prod_VZrlQiqEZpuGMw: [`${DIR}/audi-centre-caps-60mm-grey.jpg`],
+  prod_V1vo9CUYsOqMoJ: [`${DIR}/audi-centre-caps-61mm-black.jpg`],
+  prod_V1vqLcIlPWaAPp: [`${DIR}/audi-centre-caps-61mm-grey.jpg`],
+  prod_V1vihEN4xyngah: [`${DIR}/audi-centre-caps-69mm-black.jpg`],
+  prod_V1vkRe4G6D7az9: [`${DIR}/audi-centre-caps-69mm-grey.jpg`],
 };
 
 export const GROUP_COVERS: Record<string, string> = {
   "bmw-centre-caps": `${DIR}/bmw-centre-caps-68mm-and-56mm.jpg`,
   "bmw-m-sport-wing-badges": `${DIR}/bmw-m-sport-wing-badges-all.jpg`,
   "mercedes-centre-caps-75mm": `${DIR}/mercedes-centre-caps-75mm-both.jpg`,
+  "audi-centre-caps": `${DIR}/audi-centre-caps-all.jpg`,
 };
 
 /** Grouped listings (by slug) shown ahead of everything else from the same brand. */
-export const FIRST_IN_BRAND: string[] = ["mercedes-centre-caps-75mm"];
+export const FIRST_IN_BRAND: string[] = ["mercedes-centre-caps-75mm", "audi-centre-caps"];
 
 /**
  * Grouping kept in code: replaces the group / opt_* metadata set in Stripe for
@@ -52,9 +60,22 @@ const wingBadge = (groupOrder: number, option: string): GroupOverride => ({
   options: { option },
 });
 
+const audiCap = (groupOrder: number, size: string, colour: string): GroupOverride => ({
+  group: "Audi Centre Caps | Set of 4",
+  groupSlug: "audi-centre-caps",
+  groupOrder,
+  options: { size, colour },
+});
+
 export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_V1ZQV3q6GifIgb: wingBadge(1, "45×15mm Silver"),
   prod_V1ZLeKOhK24mhW: wingBadge(2, "45×15mm Black"),
   prod_V1ZOQnj367xeao: wingBadge(3, "55×20mm Black"),
   prod_V1ZS3nS3FY8l8l: wingBadge(4, "55×20mm Silver"),
+  prod_VZrlMpjCHfT4A2: audiCap(1, "60mm", "Black"),
+  prod_VZrlQiqEZpuGMw: audiCap(2, "60mm", "Grey"),
+  prod_V1vo9CUYsOqMoJ: audiCap(3, "61mm", "Black"),
+  prod_V1vqLcIlPWaAPp: audiCap(4, "61mm", "Grey"),
+  prod_V1vihEN4xyngah: audiCap(5, "69mm", "Black"),
+  prod_V1vkRe4G6D7az9: audiCap(6, "69mm", "Grey"),
 };

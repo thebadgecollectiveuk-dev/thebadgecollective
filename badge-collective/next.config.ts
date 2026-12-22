@@ -16,8 +16,15 @@ const wingRedirects = [
   { source: `/shop/${from}`, destination: `/shop/${WING}`, permanent: true },
 ]);
 
+// The black and grey Audi cap listings are now one. The size in the old link is kept.
+const audiRedirects = ["black", "grey"].map((colour) => ({
+  source: `/shop/audi-centre-caps-${colour}`,
+  destination: `/shop/audi-centre-caps?colour=${colour}`,
+  permanent: true,
+}));
+
 const nextConfig: NextConfig = {
-  redirects: async () => wingRedirects,
+  redirects: async () => [...wingRedirects, ...audiRedirects],
   images: {
     formats: ["image/avif", "image/webp"],
     // Allow product photos hosted on Stripe to load through next/image.
