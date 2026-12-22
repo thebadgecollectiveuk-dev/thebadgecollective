@@ -13,8 +13,8 @@ export const TIERS: Record<
   TradeTier,
   { label: string; pricePence: number; minSets: number }
 > = {
-  standard: { label: "Standard", pricePence: 600, minSets: 5 }, // retail £8.99
-  mid: { label: "Mid", pricePence: 999, minSets: 5 }, // retail £11.99
+  standard: { label: "Standard", pricePence: 799, minSets: 5 }, // retail £11.99
+  mid: { label: "Mid", pricePence: 999, minSets: 5 }, // set with `trade_tier=mid` in Stripe (e.g. MINI)
   porsche: { label: "Porsche", pricePence: 1499, minSets: 5 }, // retail £29.99
   top: { label: "Top", pricePence: 5000, minSets: 2 }, // retail £64.99
 };
@@ -26,8 +26,8 @@ export const TIERS: Record<
  * hidden from trade (and listed for the owner to map).
  */
 export const RETAIL_PRICE_TO_TIER: Record<number, TradeTier> = {
-  899: "standard",
-  1199: "mid",
+  899: "standard", // previous standard price, kept so nothing drops off trade
+  1199: "standard",
   2999: "porsche",
   6499: "top",
 };
