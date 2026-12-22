@@ -141,8 +141,9 @@ export function shopListings(products: Product[]): ShopListing[] {
     }
   }
   // Move pinned listings to just before the first other listing of their brand.
-  for (const slug of FIRST_IN_BRAND) {
-    const from = out.findIndex((l) => l.kind === "group" && l.group.slug === slug);
+  // Last to first, so the first one in the list ends up in front.
+  for (const key of [...FIRST_IN_BRAND].reverse()) {
+    const from = out.findIndex((l) => (l.kind === "group" ? l.group.slug : l.product.id) === key);
     if (from < 0) continue;
     const brands = listingBrands(out[from]);
     const to = out.findIndex((l) => listingBrands(l).some((b) => brands.includes(b)));

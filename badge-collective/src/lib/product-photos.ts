@@ -29,6 +29,10 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
   prod_V1vqLcIlPWaAPp: [`${DIR}/audi-centre-caps-61mm-grey.jpg`],
   prod_V1vihEN4xyngah: [`${DIR}/audi-centre-caps-69mm-black.jpg`],
   prod_V1vkRe4G6D7az9: [`${DIR}/audi-centre-caps-69mm-grey.jpg`],
+  // Porsche Centre Caps, 76mm
+  prod_VO3x3DhUyZa6qF: [`${DIR}/porsche-centre-caps-76mm-black.jpg`],
+  prod_VO402v7LsRdMfZ: [`${DIR}/porsche-centre-caps-76mm-silver.jpg`],
+  prod_VO41l2JlDWOj5I: [`${DIR}/porsche-centre-caps-76mm-grey.jpg`],
 };
 
 export const GROUP_COVERS: Record<string, string> = {
@@ -36,10 +40,19 @@ export const GROUP_COVERS: Record<string, string> = {
   "bmw-m-sport-wing-badges": `${DIR}/bmw-m-sport-wing-badges-all.jpg`,
   "mercedes-centre-caps-75mm": `${DIR}/mercedes-centre-caps-75mm-both.jpg`,
   "audi-centre-caps": `${DIR}/audi-centre-caps-all.jpg`,
+  "porsche-centre-caps-76mm": `${DIR}/porsche-centre-caps-76mm-all.jpg`,
 };
 
-/** Grouped listings (by slug) shown ahead of everything else from the same brand. */
-export const FIRST_IN_BRAND: string[] = ["mercedes-centre-caps-75mm", "audi-centre-caps"];
+/**
+ * Listings shown ahead of everything else from the same brand, in this order.
+ * Use the group slug, or the Stripe product id for an ungrouped product.
+ */
+export const FIRST_IN_BRAND: string[] = [
+  "mercedes-centre-caps-75mm",
+  "audi-centre-caps",
+  "porsche-centre-caps-76mm",
+  "prod_VO4LtesSrUQLkw", // Porsche keyring, ahead of the valve caps
+];
 
 /**
  * Grouping kept in code: replaces the group / opt_* metadata set in Stripe for
@@ -67,6 +80,13 @@ const audiCap = (groupOrder: number, size: string, colour: string): GroupOverrid
   options: { size, colour },
 });
 
+const porscheCap = (groupOrder: number, colour: string): GroupOverride => ({
+  group: "76mm Porsche Centre Caps | Set of 4",
+  groupSlug: "porsche-centre-caps-76mm",
+  groupOrder,
+  options: { colour },
+});
+
 export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_V1ZQV3q6GifIgb: wingBadge(1, "45×15mm Silver"),
   prod_V1ZLeKOhK24mhW: wingBadge(2, "45×15mm Black"),
@@ -78,4 +98,7 @@ export const GROUP_OVERRIDES: Record<string, GroupOverride | undefined> = {
   prod_V1vqLcIlPWaAPp: audiCap(4, "61mm", "Grey"),
   prod_V1vihEN4xyngah: audiCap(5, "69mm", "Black"),
   prod_V1vkRe4G6D7az9: audiCap(6, "69mm", "Grey"),
+  prod_VO3x3DhUyZa6qF: porscheCap(1, "Black"),
+  prod_VO402v7LsRdMfZ: porscheCap(2, "Silver"),
+  prod_VO41l2JlDWOj5I: porscheCap(3, "Grey"),
 };
