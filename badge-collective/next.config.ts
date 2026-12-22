@@ -32,8 +32,20 @@ const porscheRedirects = [
   },
 ];
 
+// Land Rover and Range Rover 63mm caps used to share a listing; they are now separate.
+const ROVER_OLD = "/shop/land-rover-range-rover-63mm-centre-caps";
+const roverRedirects = [
+  {
+    source: ROVER_OLD,
+    has: [{ type: "query" as const, key: "model", value: "land-rover" }],
+    destination: "/shop/prod_V1vfOyDoWQzHxH",
+    permanent: false,
+  },
+  { source: ROVER_OLD, destination: "/shop/prod_V1vdYT7m4FANbR", permanent: false },
+];
+
 const nextConfig: NextConfig = {
-  redirects: async () => [...wingRedirects, ...audiRedirects, ...porscheRedirects],
+  redirects: async () => [...wingRedirects, ...audiRedirects, ...porscheRedirects, ...roverRedirects],
   images: {
     formats: ["image/avif", "image/webp"],
     // Allow product photos hosted on Stripe to load through next/image.
