@@ -13,6 +13,7 @@ import type Stripe from "stripe";
 
 import { requireStripe, isStripeEnabled } from "@/lib/stripe";
 import { sendOrderEmails, type OrderLine } from "@/lib/resend";
+import { takeStockForOrder } from "@/lib/stock";
 
 // Stripe needs the raw, unparsed body to verify the signature, so this route
 // must run on the Node.js runtime and never be statically cached.
@@ -50,6 +51,12 @@ export async function POST(req: Request) {
 
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
+    try {
+      await takeStockForOrder(stripe, session.id);
+    } catch (err) {
+      // A stock problem must never stop the order emails going out.
+      console.error("[stock] Failed for", session.id, err);
+    }
     try {
       await handleCompletedCheckout(stripe, session);
     } catch (err) {
