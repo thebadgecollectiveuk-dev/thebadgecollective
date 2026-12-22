@@ -11,10 +11,8 @@ export function AnnouncementBar() {
   return (
     <div className="border-b border-border bg-surface/60">
       <p className="mx-auto max-w-6xl px-4 py-2 text-center text-xs text-muted-foreground sm:text-sm">
-        Christmas delivery: order by{" "}
-        <strong className="text-foreground">18 Dec</strong> for standard, or{" "}
-        <strong className="text-foreground">22 Dec by 12pm</strong> for Royal Mail
-        Guaranteed Next Day.{" "}
+        Our next order day is{" "}
+        <strong className="text-foreground">Monday 28 December</strong>.{" "}
         <a
           href={WHATSAPP_LINK}
           target="_blank"
