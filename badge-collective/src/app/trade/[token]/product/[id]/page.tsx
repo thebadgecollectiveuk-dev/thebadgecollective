@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 
-import { getProduct } from "@/lib/products";
+import { getProduct, getProducts } from "@/lib/products";
+import { valueFromSlug, variantQuery } from "@/lib/groups";
+import { VariantSelector } from "@/components/product/VariantSelector";
+import { tradeListings } from "@/lib/trade/listings";
 import { formatGBP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/site/container";
@@ -14,11 +17,78 @@ import { tradeInfoFor } from "@/lib/trade/pricing";
 import { TIERS } from "@/lib/trade/config";
 import { WHATSAPP_PREORDER_DISPLAY, WHATSAPP_PREORDER_DIGITS } from "@/lib/trade/config";
 
-type Props = { params: Promise<{ token: string; id: string }> };
+type Props = {
+  params: Promise<{ token: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export default async function TradeProductPage({ params }: Props) {
+export default async function TradeProductPage({ params, searchParams }: Props) {
   const { token, id } = await params;
   const basePath = `/trade/${token}`;
+
+  // A grouped listing, or one of its options (which opens the group on it).
+  for (const l of tradeListings(await getProducts())) {
+    if (l.kind !== "group") continue;
+    const { group } = l;
+    const variant = group.variants.find((v) => v.id === id);
+    if (variant) redirect(`${basePath}/product/${group.slug}${variantQuery(variant)}`);
+    if (group.slug !== id) continue;
+
+    const sp = await searchParams;
+    const initial: Record<string, string> = {};
+    for (const [type, values] of Object.entries(group.valuesByType)) {
+      const raw = sp[type];
+      const match = typeof raw === "string" ? valueFromSlug(values, raw) : undefined;
+      if (match) initial[type] = match;
+    }
+    return (
+      <div className="py-10 sm:py-14">
+        <Container>
+          <nav aria-label="Breadcrumb" className="label-caps flex items-center gap-2 text-muted-foreground/70">
+            <Link href={basePath} className="transition-colors duration-300 hover:text-foreground">
+              Trade
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-muted-foreground">{group.name}</span>
+          </nav>
+          <VariantSelector
+            groupName={group.name}
+            variants={group.variants.map((v) => ({
+              id: v.id,
+              priceId: v.priceId,
+              name: v.name,
+              image: v.image,
+              images: v.images && v.images.length > 0 ? v.images : [v.image],
+              unitAmount: v.unitAmount,
+              stock: v.stock,
+              options: v.options ?? {},
+              description: v.description,
+            }))}
+            initial={initial}
+            cover={group.cover}
+            trade={Object.fromEntries(
+              group.variants.map((v) => {
+                const info = tradeInfoFor(v);
+                return [
+                  v.id,
+                  { pricePence: info.tradePricePence!, tier: info.tier!, minSets: info.minSets! },
+                ];
+              }),
+            )}
+          />
+          <p className="mt-8">
+            <Link
+              href={`${basePath}/cart`}
+              className="label-caps text-muted-foreground transition-colors duration-300 hover:text-chrome"
+            >
+              View trade bag &rarr;
+            </Link>
+          </p>
+        </Container>
+      </div>
+    );
+  }
+
   const product = await getProduct(id);
   if (!product) notFound();
 

@@ -7,7 +7,10 @@ import { cn } from "@/lib/utils";
 import { Container } from "@/components/site/container";
 import { Eyebrow, ChromeRule } from "@/components/site/section";
 import { TradeProductCard } from "@/components/trade/TradeProductCard";
+import { TradeGroupCard } from "@/components/trade/TradeGroupCard";
 import { tradeInfoFor } from "@/lib/trade/pricing";
+import { tradeListings } from "@/lib/trade/listings";
+import { listingBrands } from "@/lib/groups";
 import { WHATSAPP_PREORDER_DISPLAY, WHATSAPP_PREORDER_DIGITS } from "@/lib/trade/config";
 
 type Props = {
@@ -21,17 +24,13 @@ export default async function TradeShopPage({ params, searchParams }: Props) {
   const basePath = `/trade/${token}`;
   const products = await getProducts();
 
-  const eligible: { product: (typeof products)[number]; info: ReturnType<typeof tradeInfoFor> }[] = [];
-  const unmapped: (typeof products)[number][] = [];
-  for (const product of products) {
-    // Owner-hidden, and pack/fitment products, are out of trade entirely —
-    // don't even flag them in the "not yet priced" list.
-    if (product.tradeExclude) continue;
-    if (product.pricingMode && product.pricingMode !== "single") continue;
-    const info = tradeInfoFor(product);
-    if (info.eligible) eligible.push({ product, info });
-    else unmapped.push(product);
-  }
+  const listings = tradeListings(products);
+  const unmapped = products.filter(
+    (p) =>
+      !p.tradeExclude &&
+      (!p.pricingMode || p.pricingMode === "single") &&
+      !tradeInfoFor(p).eligible,
+  );
 
   // Surface products that don't map to a tier so the owner knows to set one.
   if (unmapped.length > 0) {
@@ -46,8 +45,11 @@ export default async function TradeShopPage({ params, searchParams }: Props) {
   // in the right category with no extra setup. Only brands that actually have
   // trade products get a chip; anything that matches no brand goes under "Other".
   const OTHER = "other";
-  const brandOf = (p: (typeof products)[number]) => p.brand ?? OTHER;
-  const present = new Set(eligible.map(({ product }) => brandOf(product)));
+  const brandsOf = (l: (typeof listings)[number]) => {
+    const brands = listingBrands(l);
+    return brands.length > 0 ? brands : [OTHER];
+  };
+  const present = new Set(listings.flatMap(brandsOf));
   const chips = [
     { slug: "all", label: "All" },
     ...BRANDS.filter((b) => present.has(b.slug)),
@@ -55,7 +57,7 @@ export default async function TradeShopPage({ params, searchParams }: Props) {
   ];
   const active = chips.some((c) => c.slug === brandParam) ? (brandParam as string) : "all";
   const shown =
-    active === "all" ? eligible : eligible.filter(({ product }) => brandOf(product) === active);
+    active === "all" ? listings : listings.filter((l) => brandsOf(l).includes(active));
 
   const waPreorder = `https://wa.me/${WHATSAPP_PREORDER_DIGITS}?text=${encodeURIComponent(
     "Hi Badge Collective, I'd like to ask about trade pre-orders.",
@@ -111,7 +113,7 @@ export default async function TradeShopPage({ params, searchParams }: Props) {
         </div>
 
         {/* Brand categories */}
-        {eligible.length > 0 ? (
+        {listings.length > 0 ? (
           <nav aria-label="Brands" className="mt-12 flex flex-wrap justify-center gap-2">
             {chips.map((c) => {
               const isActive = c.slug === active;
@@ -139,15 +141,25 @@ export default async function TradeShopPage({ params, searchParams }: Props) {
         {/* Grid */}
         {shown.length > 0 ? (
           <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3">
-            {shown.map(({ product, info }, i) => (
-              <TradeProductCard
-                key={product.id}
-                product={product}
-                info={info}
-                basePath={basePath}
-                priority={i < 3}
-              />
-            ))}
+            {shown.map((l, i) =>
+              l.kind === "group" ? (
+                <TradeGroupCard
+                  key={`g-${l.group.slug}`}
+                  group={l.group}
+                  infos={l.group.variants.map(tradeInfoFor)}
+                  basePath={basePath}
+                  priority={i < 3}
+                />
+              ) : (
+                <TradeProductCard
+                  key={l.product.id}
+                  product={l.product}
+                  info={tradeInfoFor(l.product)}
+                  basePath={basePath}
+                  priority={i < 3}
+                />
+              ),
+            )}
           </div>
         ) : (
           <p className="mt-16 text-center text-muted-foreground">

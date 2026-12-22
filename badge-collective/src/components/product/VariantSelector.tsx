@@ -9,6 +9,8 @@ import { formatGBP } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { useCart } from "@/lib/cart-store";
+import { useTradeCart } from "@/lib/trade/trade-cart";
+import { WHATSAPP_PREORDER_DISPLAY, WHATSAPP_PREORDER_DIGITS } from "@/lib/trade/config";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
 import { ChromeRule } from "@/components/site/section";
 import { orderedOptionTypes, optionLabel, slugify } from "@/lib/groups";
@@ -34,14 +36,18 @@ export function VariantSelector({
   variants,
   initial,
   cover = null,
+  trade,
 }: {
   groupName: string;
   variants: VariantData[];
   initial: Sel;
   cover?: string | null; // front photo, shown until an option is picked
+  // Trade mode: trade price per variant id. Adds to the trade bag instead.
+  trade?: Record<string, { pricePence: number; tier: string; minSets: number }>;
 }) {
   const addItem = useCart((s) => s.addItem);
   const openCart = useCart((s) => s.openCart);
+  const addTrade = useTradeCart((s) => s.add);
 
   // Distinct values per option type (variants arrive sorted by group_order).
   const valuesByType = React.useMemo(() => {
@@ -185,6 +191,7 @@ export function VariantSelector({
 
   const inStock = !!selected && selected.stock > 0;
   const lowStock = inStock && selected!.stock <= 5;
+  const tradeInfo = trade && selected ? trade[selected.id] : undefined;
 
   const handleAdd = () => {
     if (!selected || selected.stock <= 0) return;
@@ -193,7 +200,21 @@ export function VariantSelector({
       .filter(Boolean)
       .join(", ");
     const label = optText ? `${groupName} — ${optText}` : groupName;
-    addItem(
+    if (trade) {
+      if (!tradeInfo) return;
+      addTrade(
+        {
+          productId: selected.id,
+          priceId: selected.priceId,
+          name: label,
+          image: selected.image,
+          tradePricePence: tradeInfo.pricePence,
+          tier: tradeInfo.tier,
+          stock: selected.stock,
+        },
+        qty,
+      );
+    } else addItem(
       {
         priceId: selected.priceId,
         productId: selected.id,
@@ -203,7 +224,7 @@ export function VariantSelector({
       },
       qty,
     );
-    openCart();
+    if (!trade) openCart();
     setAdded(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setAdded(false), 2000);
@@ -259,7 +280,25 @@ export function VariantSelector({
         <h1 className="font-serif text-3xl font-medium leading-tight tracking-tight text-foreground sm:text-4xl">
           {groupName}
         </h1>
-        <p className="mt-4 text-2xl tabular-nums text-chrome">{priceText}</p>
+        {tradeInfo ? (
+          <>
+            <div className="mt-4 flex items-baseline gap-3">
+              <p className="text-2xl tabular-nums text-chrome">
+                {formatGBP(tradeInfo.pricePence)}
+              </p>
+              <p className="text-sm tabular-nums text-muted-foreground/60 line-through">
+                {priceText} retail
+              </p>
+              <span className="text-sm text-muted-foreground">per set</span>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Minimum {tradeInfo.minSets} sets — mix any designs at this price to
+              reach it.
+            </p>
+          </>
+        ) : (
+          <p className="mt-4 text-2xl tabular-nums text-chrome">{priceText}</p>
+        )}
 
         <div className="mt-4 flex items-center gap-2 text-sm">
           <span
@@ -271,7 +310,9 @@ export function VariantSelector({
           />
           <span className="text-muted-foreground">
             {inStock
-              ? lowStock
+              ? trade
+                ? `In stock, ${selected!.stock} available`
+                : lowStock
                 ? `In stock, only ${selected!.stock} left`
                 : "In stock"
               : selected
@@ -340,15 +381,30 @@ export function VariantSelector({
               <Button size="lg" className="flex-1" onClick={handleAdd} aria-live="polite">
                 {added ? (
                   <>
-                    <Check /> Added to bag
+                    <Check /> Added to {trade ? "trade bag" : "bag"}
                   </>
                 ) : (
                   <>
-                    <ShoppingBag /> Add to Bag
+                    <ShoppingBag /> {trade ? "Add to Trade Bag" : "Add to Bag"}
                   </>
                 )}
               </Button>
             </div>
+          ) : trade ? (
+            <p className="rounded-md border border-border bg-surface/50 p-6 text-sm leading-relaxed text-muted-foreground">
+              Out of stock.{" "}
+              <a
+                href={`https://wa.me/${WHATSAPP_PREORDER_DIGITS}?text=${encodeURIComponent(
+                  `Hi Badge Collective, I'd like to pre-order the ${selected?.name ?? groupName} (trade).`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-chrome underline-offset-4 hover:underline"
+              >
+                WhatsApp us on {WHATSAPP_PREORDER_DISPLAY}
+              </a>{" "}
+              to arrange a pre-order.
+            </p>
           ) : (
             <div className="flex flex-col gap-4">
               <Button size="lg" disabled className="w-full sm:w-auto">
