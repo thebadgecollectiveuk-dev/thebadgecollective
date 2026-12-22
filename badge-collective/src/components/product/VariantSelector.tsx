@@ -13,6 +13,7 @@ import { useTradeCart } from "@/lib/trade/trade-cart";
 import { WHATSAPP_PREORDER_DISPLAY, WHATSAPP_PREORDER_DIGITS } from "@/lib/trade/config";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
 import { ChromeRule } from "@/components/site/section";
+import { GoesUpNote } from "./LastChance";
 import { orderedOptionTypes, optionLabel, slugify } from "@/lib/groups";
 
 export type VariantData = {
@@ -22,6 +23,7 @@ export type VariantData = {
   image: string;
   images: string[];
   unitAmount: number;
+  goesUpTo?: number;
   stock: number;
   options: Record<string, string>; // option type -> value
   description: string;
@@ -297,7 +299,12 @@ export function VariantSelector({
             </p>
           </>
         ) : (
-          <p className="mt-4 text-2xl tabular-nums text-chrome">{priceText}</p>
+          <>
+            <p className="mt-4 text-2xl tabular-nums text-chrome">{priceText}</p>
+            {selected?.goesUpTo ? (
+              <GoesUpNote to={selected.goesUpTo} className="mt-2 text-sm" />
+            ) : null}
+          </>
         )}
 
         <div className="mt-4 flex items-center gap-2 text-sm">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { getProducts } from "@/lib/products";
+import { withSale } from "@/lib/sale";
 import { Container } from "@/components/site/container";
 import { Eyebrow, ChromeRule } from "@/components/site/section";
 import { ShopBrowser } from "@/components/product/ShopBrowser";
@@ -21,7 +22,7 @@ export default async function ShopPage({
 }: {
   searchParams: Promise<{ brand?: string }>;
 }) {
-  const products = await getProducts();
+  const products = (await getProducts()).map((p) => withSale(p));
   const { brand } = await searchParams;
   const activeBrand = brand ?? "all";
 

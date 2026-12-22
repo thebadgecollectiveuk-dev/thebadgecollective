@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
+import { GoesUpNote, LastChanceTag } from "./LastChance";
 import { formatGBP } from "@/lib/format";
 import { type ProductGroup, groupHint } from "@/lib/groups";
 
@@ -15,6 +16,7 @@ export function GroupCard({ group, priority = false }: GroupCardProps) {
   const inStock = group.anyInStock; // sold out only when EVERY variant is sold out
   const href = `/shop/${group.slug}`;
   const hint = groupHint(group);
+  const goesUpTo = group.variants.find((v) => v.unitAmount === group.fromPrice)?.goesUpTo;
   const priceText = group.samePrice
     ? formatGBP(group.fromPrice)
     : `From ${formatGBP(group.fromPrice)}`;
@@ -44,6 +46,7 @@ export function GroupCard({ group, priority = false }: GroupCardProps) {
               Sold out
             </span>
           ) : null}
+          {inStock && goesUpTo ? <LastChanceTag /> : null}
         </div>
       </Link>
 
@@ -57,10 +60,11 @@ export function GroupCard({ group, priority = false }: GroupCardProps) {
               {group.name}
             </Link>
           </h3>
-          <p className="shrink-0 text-sm tabular-nums text-muted-foreground">
+          <p className={cn("shrink-0 text-sm tabular-nums", goesUpTo ? "font-semibold text-foreground" : "text-muted-foreground")}>
             {priceText}
           </p>
         </div>
+        {goesUpTo ? <GoesUpNote to={goesUpTo} className="text-xs" /> : null}
 
         {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
 

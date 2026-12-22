@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { CartItem } from "./cart-store";
 import { stripe } from "./stripe";
 import { shippingFor } from "./format";
+import { repriceCart } from "./sale";
 
 /**
  * Create a checkout session for the cart.
@@ -14,8 +15,10 @@ import { shippingFor } from "./format";
  * Mock mode (no key): logs the cart and redirects to the "coming soon" page,
  * so the call site in the cart never has to change.
  */
-export async function createCheckoutSession(items: CartItem[]) {
-  if (items.length === 0) return;
+export async function createCheckoutSession(cart: CartItem[]) {
+  if (cart.length === 0) return;
+  // Never trust the price saved in the browser: sale prices stop when the sale does.
+  const items = repriceCart(cart);
 
   if (!stripe) {
     console.log("Cart submitted (mock mode):", JSON.stringify(items, null, 2));

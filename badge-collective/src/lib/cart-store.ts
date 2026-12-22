@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
+import { repriceCart } from "./sale";
+
 export type CartItem = {
   priceId: string;
   productId: string;
@@ -91,6 +93,11 @@ export const useCart = create<CartState>()(
       storage: createJSONStorage(() => localStorage),
       // Only the cart contents survive a refresh, not the drawer open state.
       partialize: (state) => ({ items: state.items }),
+      // Saved bags pick up the current price when the shop is reopened.
+      merge: (saved, current) => ({
+        ...current,
+        items: repriceCart((saved as Partial<CartState> | undefined)?.items ?? []),
+      }),
     },
   ),
 );

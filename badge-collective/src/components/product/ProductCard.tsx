@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
+import { GoesUpNote, LastChanceTag } from "./LastChance";
 import { formatGBP } from "@/lib/format";
 import type { Product } from "@/lib/products";
 
@@ -39,6 +40,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               Sold out
             </span>
           ) : null}
+          {inStock && product.goesUpTo ? <LastChanceTag /> : null}
         </div>
       </Link>
 
@@ -52,12 +54,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               {product.name}
             </Link>
           </h3>
-          <p className="shrink-0 text-sm tabular-nums text-muted-foreground">
+          <p className={cn("shrink-0 text-sm tabular-nums", product.goesUpTo ? "font-semibold text-foreground" : "text-muted-foreground")}>
             {product.pricingMode === "packs"
               ? `From ${formatGBP(product.unitAmount)}`
               : formatGBP(product.unitAmount)}
           </p>
         </div>
+        {product.goesUpTo ? <GoesUpNote to={product.goesUpTo} className="text-xs" /> : null}
 
         <div className="mt-3">
           {inStock ? (

@@ -44,6 +44,7 @@ export type Product = {
   image: string; // primary image (first one)
   images?: string[]; // all images, for the product gallery
   unitAmount: number; // in pence, e.g. 2499 = £24.99
+  goesUpTo?: number; // pence — set while on a "last chance" price, see src/lib/sale.ts
   currency: "gbp";
   stock: number; // 0 = out of stock
   brand?: string | null; // brand slug derived from the title, for filtering

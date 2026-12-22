@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { getProduct, getProducts, type Product } from "@/lib/products";
+import { withSale } from "@/lib/sale";
+import { GoesUpNote } from "@/components/product/LastChance";
 import { formatGBP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -32,7 +34,7 @@ type Params = {
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const products = await getProducts();
+  const products = (await getProducts()).map((p) => withSale(p));
   const { groups } = buildGroups(products);
   // Ungrouped products keep their own page; each group gets one page per slug.
   // (Grouped variant ids resolve at runtime and redirect, so aren't prerendered.)
@@ -49,6 +51,7 @@ function toVariantData(v: Product): VariantData {
     image: v.image,
     images: v.images && v.images.length > 0 ? v.images : [v.image],
     unitAmount: v.unitAmount,
+    goesUpTo: v.goesUpTo,
     stock: v.stock,
     options: v.options ?? {},
     description: v.description,
@@ -58,7 +61,7 @@ function toVariantData(v: Product): VariantData {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
 
-  const products = await getProducts();
+  const products = (await getProducts()).map((p) => withSale(p));
   const { groups } = buildGroups(products);
   const group = groups.find((g) => g.slug === id);
   if (group) {
@@ -192,7 +195,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
   const { id } = await params;
 
   // 1) A grouped listing? (/shop/<group_slug>)
-  const products = await getProducts();
+  const products = (await getProducts()).map((p) => withSale(p));
   const { groups } = buildGroups(products);
   const group = groups.find((g) => g.slug === id);
   if (group) {
@@ -209,8 +212,9 @@ export default async function ProductPage({ params, searchParams }: Params) {
   }
 
   // 2) A single product id. A grouped variant id redirects to its group page.
-  const product = await getProduct(id);
-  if (!product) notFound();
+  const found = await getProduct(id);
+  if (!found) notFound();
+  const product = withSale(found);
   if (product.group) {
     redirect(`/shop/${groupSlugOf(product)}${variantQuery(product)}`);
   }
@@ -312,6 +316,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
                 ? `From ${formatGBP(product.unitAmount)}`
                 : formatGBP(product.unitAmount)}
             </p>
+            {product.goesUpTo ? <GoesUpNote to={product.goesUpTo} className="mt-2 text-sm" /> : null}
 
             <div className="mt-4 flex items-center gap-2 text-sm">
               <span

@@ -6,6 +6,7 @@
  * listings. It reads straight from Stripe, so prices and stock stay in sync.
  */
 import { getProduct, getProducts } from "@/lib/products";
+import { withSale } from "@/lib/sale";
 import { groupSlugOf, variantQuery } from "@/lib/groups";
 import { SITE_URL, crawlableImageUrl, productColour } from "@/lib/seo/site-url";
 
@@ -28,7 +29,8 @@ export async function GET() {
   // the product page (pack and fitment products price differently).
   const products = (
     await Promise.all(list.map((p) => getProduct(p.id)))
-  ).filter((p): p is NonNullable<typeof p> => Boolean(p));
+  ).filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .map((p) => withSale(p));
 
   const items = products
     .map((p) => {

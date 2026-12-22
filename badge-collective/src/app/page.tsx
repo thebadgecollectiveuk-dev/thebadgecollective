@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, RotateCcw, Truck } from "lucide-react";
 
 import { getFeaturedProducts } from "@/lib/products";
+import { withSale } from "@/lib/sale";
 import { Container } from "@/components/site/container";
 import { Emblem } from "@/components/site/logo";
 import { Eyebrow, ChromeRule, SectionHeading } from "@/components/site/section";
@@ -30,7 +31,7 @@ const PROMISES = [
 ];
 
 export default async function HomePage() {
-  const featured = await getFeaturedProducts();
+  const featured = (await getFeaturedProducts()).map((p) => withSale(p));
 
   return (
     <>

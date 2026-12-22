@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+import { SaleBanner } from "@/components/layout/SaleBanner";
+import { saleIsOn } from "@/lib/sale";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
@@ -22,6 +24,9 @@ const inter = Inter({
 });
 
 const siteUrl = "https://www.thebadgecollective.com";
+
+// Rebuild static pages regularly so the sale banner drops off them on time.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -83,7 +88,12 @@ export default function RootLayout({
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <JsonLd data={storeSchema} />
         <SiteChrome
-          announcement={<AnnouncementBar />}
+          announcement={
+            <>
+              {saleIsOn() ? <SaleBanner /> : null}
+              <AnnouncementBar />
+            </>
+          }
           header={<Header />}
           footer={<Footer />}
           cartDrawer={<CartDrawer />}
