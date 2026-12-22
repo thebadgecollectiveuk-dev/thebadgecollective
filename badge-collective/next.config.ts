@@ -23,8 +23,17 @@ const audiRedirects = ["black", "grey"].map((colour) => ({
   permanent: true,
 }));
 
+// Porsche caps were briefly listed as 76mm.
+const porscheRedirects = [
+  {
+    source: "/shop/porsche-centre-caps-76mm",
+    destination: "/shop/porsche-centre-caps-75mm",
+    permanent: true,
+  },
+];
+
 const nextConfig: NextConfig = {
-  redirects: async () => [...wingRedirects, ...audiRedirects],
+  redirects: async () => [...wingRedirects, ...audiRedirects, ...porscheRedirects],
   images: {
     formats: ["image/avif", "image/webp"],
     // Allow product photos hosted on Stripe to load through next/image.

@@ -29,10 +29,10 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
   prod_V1vqLcIlPWaAPp: [`${DIR}/audi-centre-caps-61mm-grey.jpg`],
   prod_V1vihEN4xyngah: [`${DIR}/audi-centre-caps-69mm-black.jpg`],
   prod_V1vkRe4G6D7az9: [`${DIR}/audi-centre-caps-69mm-grey.jpg`],
-  // Porsche Centre Caps, 76mm
-  prod_VO3x3DhUyZa6qF: [`${DIR}/porsche-centre-caps-76mm-black.jpg`],
-  prod_VO402v7LsRdMfZ: [`${DIR}/porsche-centre-caps-76mm-silver.jpg`],
-  prod_VO41l2JlDWOj5I: [`${DIR}/porsche-centre-caps-76mm-grey.jpg`],
+  // Porsche Centre Caps, 75mm
+  prod_VO3x3DhUyZa6qF: [`${DIR}/porsche-centre-caps-75mm-black.jpg`],
+  prod_VO402v7LsRdMfZ: [`${DIR}/porsche-centre-caps-75mm-silver.jpg`],
+  prod_VO41l2JlDWOj5I: [`${DIR}/porsche-centre-caps-75mm-grey.jpg`],
 };
 
 export const GROUP_COVERS: Record<string, string> = {
@@ -40,7 +40,7 @@ export const GROUP_COVERS: Record<string, string> = {
   "bmw-m-sport-wing-badges": `${DIR}/bmw-m-sport-wing-badges-all.jpg`,
   "mercedes-centre-caps-75mm": `${DIR}/mercedes-centre-caps-75mm-both.jpg`,
   "audi-centre-caps": `${DIR}/audi-centre-caps-all.jpg`,
-  "porsche-centre-caps-76mm": `${DIR}/porsche-centre-caps-76mm-all.jpg`,
+  "porsche-centre-caps-75mm": `${DIR}/porsche-centre-caps-75mm-all.jpg`,
 };
 
 /**
@@ -50,7 +50,7 @@ export const GROUP_COVERS: Record<string, string> = {
 export const FIRST_IN_BRAND: string[] = [
   "mercedes-centre-caps-75mm",
   "audi-centre-caps",
-  "porsche-centre-caps-76mm",
+  "porsche-centre-caps-75mm",
   "prod_VO4LtesSrUQLkw", // Porsche keyring, ahead of the valve caps
 ];
 
@@ -81,8 +81,8 @@ const audiCap = (groupOrder: number, size: string, colour: string): GroupOverrid
 });
 
 const porscheCap = (groupOrder: number, colour: string): GroupOverride => ({
-  group: "76mm Porsche Centre Caps | Set of 4",
-  groupSlug: "porsche-centre-caps-76mm",
+  group: "75mm Porsche Centre Caps | Set of 4",
+  groupSlug: "porsche-centre-caps-75mm",
   groupOrder,
   options: { colour },
 });
