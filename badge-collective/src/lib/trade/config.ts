@@ -13,7 +13,7 @@ export const TIERS: Record<
   TradeTier,
   { label: string; pricePence: number; minSets: number }
 > = {
-  standard: { label: "Standard", pricePence: 799, minSets: 5 }, // retail £11.99
+  standard: { label: "Standard", pricePence: 600, minSets: 5 }, // retail £11.99
   mid: { label: "Mid", pricePence: 999, minSets: 5 }, // set with `trade_tier=mid` in Stripe (e.g. MINI)
   porsche: { label: "Porsche", pricePence: 1499, minSets: 5 }, // retail £29.99
   top: { label: "Top", pricePence: 5000, minSets: 2 }, // retail £64.99
